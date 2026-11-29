@@ -3,7 +3,54 @@
 Everything built on top of stock [Obtainium](https://github.com/ImranR98/Obtainium). Upstream's own
 notes live in the GitHub release history; this file tracks only the fork's changes.
 
-## 1.7.5+002 — current
+## 1.7.5+004 — current
+
+Base: upstream Obtainium **1.7.5** (`versionCode` 2363), fork `versionCode` `23630004`.
+
+A fix for linked apps that are hidden on the phone, the app-language list in its settled look,
+and the menu of the Update health page in the theme. Build `1.7.5+003` carried all but the
+picker change and was never released.
+
+**Download:** `shiroikuma-kakutoku_1.7.5+004_arm64-v8a.apk` — the signed release build for
+arm64 phones.
+
+### Linked apps that are hidden on the phone
+- **A linked local build that is hidden shows up again.** An app frozen by 白い熊 応用管理 is
+  hidden, and Android leaves a hidden package out of every ordinary query. Its entry read “not
+  installed”: no icon, no “ours ⇒ upstream” name, and an installed version that no longer
+  followed a rebuild. The linked lookup now asks a second time, including hidden packages.
+- **Only what is really installed counts.** A package removed with its data kept answers the
+  same query; it is told apart by its installed flag and never reads as present.
+- **Name and icon of a hidden build** are read by the app itself, since the package-manager
+  plugin cannot read them for a hidden package.
+- **The linked-app picker and the package-name suggestions offer hidden apps too**, so a hidden
+  local build can be linked in the first place.
+- Known limit: in a background update check a hidden build's name and icon cannot be read (its
+  version can); they refresh when the app is opened.
+
+### App language — the settled list
+- **日本語 and English are pinned** as two pills above the list and never scroll away.
+- **The other languages sit in a framed box that scrolls**, opening with “System default” and
+  then by name, one row per language, separated by hairlines.
+- **Every row has a flag** — the flag of the language's likely country, a globe for the system
+  default — with the country beneath the name and the tag at the right. English is `en-US`,
+  Portuguese `pt-PT`.
+- **The current language is the one thick pill**, whether pinned or in the box, and the box
+  opens scrolled to it. A Cancel pill closes the dialog.
+
+### Update health
+- **The ⋮ menu of a row is in the theme**: full-width pill rows with an icon each — “ignore for
+  a while” and “ignore for good”, in the colour for blocking and skipping. With “Use 白い熊 獲得
+  UI” off it is upstream's menu as before.
+
+### Under the hood
+- `lib/providers/sk_hidden_package.dart` holds the hidden-package lookup; `MainActivity.kt`
+  answers `hiddenAppLabel` and `hiddenAppIcon` on the fork's channel.
+- Fourteen flag images (`assets/graphics/sk_flag_*.png`, Noto) are bundled.
+- `test/sk_ui_test.dart` checks that every listed language has its flag file, which pills are
+  thick, and the installed flag of a hidden package.
+
+## 1.7.5+002
 
 Base: upstream Obtainium **1.7.5** (`versionCode` 2363), fork `versionCode` `23630002`.
 

@@ -158,3 +158,8 @@ defaults, icons on upstream's switch rows, and the whole fork layer translated �
 no English left but names and placeholders.
 Build `1.7.5+002` (versionCode `23630002`) adds the “App language” section in first place,
 with the picker in the settled look and the short list of thirteen languages.
+Build `1.7.5+004` (versionCode `23630004`, released 2026-11-29): a linked build that is hidden
+on the device (frozen by 白い熊 応用管理) is found again — `lib/providers/sk_hidden_package.dart`
+asks with `MATCH_UNINSTALLED_PACKAGES` and accepts only `FLAG_INSTALLED`, and the picker offers
+hidden apps too; the “App language” dialog in the look of 2026-11-27 (pinned pills, framed box,
+flags); the ⋮ menu of Update health in pill rows.
