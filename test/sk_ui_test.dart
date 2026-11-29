@@ -226,28 +226,66 @@ void main() {
       expect(offered.last.name, 'Česky');
     });
 
-    testWidgets('only the current language sits in a pill', (tester) async {
-      Locale? picked = const Locale('en');
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: buildSkTheme(SkUiKnobs(), 'Montserrat'),
-          home: Scaffold(
-            body: SkLanguageList(
-              current: const Locale('ja'),
-              onPick: (l) => picked = l,
-            ),
-          ),
+    test('every listed language has its bundled flag', () {
+      for (final l in skLanguages) {
+        expect(l.flag, isNotNull, reason: l.name);
+        expect(File(skFlagAsset(l.flag)).existsSync(), isTrue, reason: l.name);
+      }
+      expect(File(skFlagAsset(null)).existsSync(), isTrue);
+      // English is the United States', Portuguese is Portugal's.
+      expect(skLanguages[1].tag, 'en-US');
+      expect(skLanguages.firstWhere((l) => l.name == 'Português').flag, 'pt');
+      // A language chosen earlier that is no longer listed gets the globe.
+      expect(skOfferedLanguages(const Locale('cs')).last.flag, isNull);
+    });
+
+    Future<void> pumpList(
+      WidgetTester tester,
+      Locale? current,
+      ValueChanged<Locale?> onPick,
+    ) => tester.pumpWidget(
+      MaterialApp(
+        theme: buildSkTheme(SkUiKnobs(), 'Montserrat'),
+        home: Scaffold(
+          body: SkLanguageList(current: current, onPick: onPick),
         ),
+      ),
+    );
+
+    List<double> pillWidths(WidgetTester tester, Finder within) => tester
+        .widgetList<Material>(
+          find.descendant(of: within, matching: find.byType(Material)),
+        )
+        .where((m) => m.shape is StadiumBorder)
+        .map((m) => (m.shape! as StadiumBorder).side.width)
+        .toList();
+
+    testWidgets('日本語 and English are pinned pills above the box', (
+      tester,
+    ) async {
+      Locale? picked = const Locale('en');
+      await pumpList(tester, const Locale('ja'), (l) => picked = l);
+      final box = find.byKey(const ValueKey('skLanguageBox'));
+      // The pinned pair stands outside the box, 日本語 first.
+      expect(
+        find.descendant(of: box, matching: find.text('日本語')),
+        findsNothing,
       );
-      expect(find.text('System default'), findsOneWidget);
-      expect(find.text('ja-JP'), findsOneWidget);
-      expect(find.text('日本'), findsOneWidget);
-      final pills = tester
-          .widgetList<Material>(find.byType(Material))
-          .where((m) => m.shape is StadiumBorder)
-          .toList();
-      expect(pills.length, 1);
-      expect((pills.single.shape! as StadiumBorder).side.width, 3);
+      expect(
+        find.descendant(of: box, matching: find.text('English')),
+        findsNothing,
+      );
+      expect(
+        tester.getTopLeft(find.text('日本語')).dy,
+        lessThan(tester.getTopLeft(find.text('English')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('English')).dy,
+        lessThan(tester.getTopLeft(box).dy),
+      );
+      // The current one thick and bold, the other thin; no pill in the box.
+      expect(pillWidths(tester, find.byType(SkLanguageList)), [3, 1.25]);
+      expect(pillWidths(tester, box), isEmpty);
       expect(
         tester.widget<Text>(find.text('日本語')).style!.fontWeight,
         FontWeight.bold,
@@ -256,8 +294,59 @@ void main() {
         tester.widget<Text>(find.text('English')).style!.fontWeight,
         FontWeight.normal,
       );
-      await tester.tap(find.text('System default'));
+      expect(find.text('ja-JP'), findsOneWidget);
+      expect(find.text('en-US'), findsOneWidget);
+      expect(find.text('United States'), findsOneWidget);
+      // The box opens with “System default”, then the rest by name.
+      final system = find.descendant(
+        of: box,
+        matching: find.text('System default'),
+      );
+      expect(system, findsOneWidget);
+      expect(
+        tester.getTopLeft(system).dy,
+        lessThan(tester.getTopLeft(find.text('Bosanski')).dy),
+      );
+      // A flag on every pill and row, the globe on “System default”.
+      final flags = tester
+          .widgetList<Image>(find.byType(Image))
+          .map((i) => (i.image as AssetImage).assetName)
+          .toList();
+      expect(flags.length, skLanguages.length + 1);
+      expect(flags.take(3), [
+        'assets/graphics/sk_flag_jp.png',
+        'assets/graphics/sk_flag_us.png',
+        'assets/graphics/sk_flag_globe.png',
+      ]);
+      await tester.tap(system);
       expect(picked, isNull);
+    });
+
+    testWidgets('a current language of the box is its one thick pill', (
+      tester,
+    ) async {
+      await pumpList(tester, const Locale('de'), (_) {});
+      final box = find.byKey(const ValueKey('skLanguageBox'));
+      // Both pinned pills thin, and the current row a thick pill in the box.
+      expect(pillWidths(tester, find.byType(SkLanguageList)), [1.25, 1.25, 3]);
+      expect(pillWidths(tester, box), [3]);
+      expect(
+        tester.widget<Text>(find.text('Deutsch')).style!.fontWeight,
+        FontWeight.bold,
+      );
+    });
+
+    testWidgets('following the system, both pinned pills are thin', (
+      tester,
+    ) async {
+      await pumpList(tester, null, (_) {});
+      final box = find.byKey(const ValueKey('skLanguageBox'));
+      expect(pillWidths(tester, find.byType(SkLanguageList)), [1.25, 1.25, 3]);
+      expect(pillWidths(tester, box), [3]);
+      expect(
+        tester.widget<Text>(find.text('System default')).style!.fontWeight,
+        FontWeight.bold,
+      );
     });
   });
 

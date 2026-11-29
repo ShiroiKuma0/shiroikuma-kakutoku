@@ -10,6 +10,15 @@
 // the package; a language chosen earlier that is no longer listed stays in
 // force and is shown as the current row.
 //
+// The picker is the dialog settled on 2026-11-27: 日本語 and English as two
+// pills that never scroll, under them one framed box that scrolls by itself
+// — “System default” first, then the rest by their own name — and Cancel.
+// Every pill and row carries a flag: a bundled image (Noto Color Emoji,
+// assets/graphics/sk_flag_<country>.png), never emoji text. The app's
+// locales carry no region, so the country of each language — its flag, its
+// country line and the tag shown — is written in the list beside the name;
+// what is stored and applied stays the bare locale.
+//
 // Both pickers set the one stored value, SettingsProvider.forcedLocale, which
 // upstream re-asserts at every start (lib/main.dart) and uses for the strings
 // that leave the app (lib/utils/translation_loader.dart).
@@ -24,31 +33,43 @@ import 'package:obtainium/sk_theme.dart';
 import 'package:provider/provider.dart';
 
 /// One language of the list: its name and its country in its own language,
-/// and the tag shown at the row's end.
+/// the tag shown at the row's end, and the country whose flag it carries
+/// (null: the globe).
 class SkLanguage {
-  const SkLanguage(this.locale, this.name, this.region, this.tag);
+  const SkLanguage(this.locale, this.name, this.region, this.tag, [this.flag]);
   final Locale locale;
   final String name;
   final String region;
   final String tag;
+  final String? flag;
 }
 
-/// The short list, in the order shown.
+/// The short list, in the order shown: the pinned pair, then the rest by
+/// their own name.
 const List<SkLanguage> skLanguages = [
-  SkLanguage(Locale('ja'), '日本語', '日本', 'ja-JP'),
-  SkLanguage(Locale('en'), 'English', 'United Kingdom', 'en-GB'),
-  SkLanguage(Locale('bs'), 'Bosanski', 'Bosna i Hercegovina', 'bs-BA'),
-  SkLanguage(Locale('de'), 'Deutsch', 'Deutschland', 'de-DE'),
-  SkLanguage(Locale('es'), 'Español', 'España', 'es-ES'),
-  SkLanguage(Locale('fr'), 'Français', 'France', 'fr-FR'),
-  SkLanguage(Locale('it'), 'Italiano', 'Italia', 'it-IT'),
-  SkLanguage(Locale('hu'), 'Magyar', 'Magyarország', 'hu-HU'),
-  SkLanguage(Locale('nl'), 'Nederlands', 'Nederland', 'nl-NL'),
-  SkLanguage(Locale('pt'), 'Português', 'Portugal', 'pt-PT'),
-  SkLanguage(Locale('el'), 'Ελληνικά', 'Ελλάδα', 'el-GR'),
-  SkLanguage(Locale('ru'), 'Русский', 'Россия', 'ru-RU'),
-  SkLanguage(Locale('zh'), '简体中文', '中国', 'zh-CN'),
+  SkLanguage(Locale('ja'), '日本語', '日本', 'ja-JP', 'jp'),
+  SkLanguage(Locale('en'), 'English', 'United States', 'en-US', 'us'),
+  SkLanguage(Locale('bs'), 'Bosanski', 'Bosna i Hercegovina', 'bs-BA', 'ba'),
+  SkLanguage(Locale('de'), 'Deutsch', 'Deutschland', 'de-DE', 'de'),
+  SkLanguage(Locale('es'), 'Español', 'España', 'es-ES', 'es'),
+  SkLanguage(Locale('fr'), 'Français', 'France', 'fr-FR', 'fr'),
+  SkLanguage(Locale('it'), 'Italiano', 'Italia', 'it-IT', 'it'),
+  SkLanguage(Locale('hu'), 'Magyar', 'Magyarország', 'hu-HU', 'hu'),
+  SkLanguage(Locale('nl'), 'Nederlands', 'Nederland', 'nl-NL', 'nl'),
+  // Portuguese is Portugal's (白い熊, 2026-11-27), whatever the likely
+  // country of a bare `pt`.
+  SkLanguage(Locale('pt'), 'Português', 'Portugal', 'pt-PT', 'pt'),
+  SkLanguage(Locale('el'), 'Ελληνικά', 'Ελλάδα', 'el-GR', 'gr'),
+  SkLanguage(Locale('ru'), 'Русский', 'Россия', 'ru-RU', 'ru'),
+  SkLanguage(Locale('zh'), '简体中文', '中国', 'zh-CN', 'cn'),
 ];
+
+/// How many languages stand on top as pills: 日本語, then English.
+const int skPinnedLanguages = 2;
+
+/// The bundled image of a flag; the globe for null.
+String skFlagAsset(String? country) =>
+    'assets/graphics/sk_flag_${country ?? 'globe'}.png';
 
 /// The languages a picker offers: the short list, and — after it — the
 /// language in force when it is not one of them.
@@ -88,35 +109,47 @@ void skSetLanguage(BuildContext context, Locale? locale) {
   }
 }
 
-/// The language list: plain rows, and only the current language in a pill.
+/// The language dialog: the title with the globe, the pinned pair, the box,
+/// and Cancel. Choosing a pill or a row applies it at once and closes.
 Future<void> showSkLanguagePicker(BuildContext context) {
   final current = context.read<SettingsProvider>().forcedLocale;
   return showDialog<void>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(SkSection.language.title),
-      contentPadding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
-      content: SizedBox(
-        width: 340,
-        child: SkLanguageList(
-          current: current,
-          onPick: (locale) {
-            Navigator.of(ctx).pop();
-            skSetLanguage(context, locale);
-          },
+    builder: (ctx) {
+      final p = SkPalette.of(ctx);
+      return AlertDialog(
+        title: Row(
+          children: [
+            Icon(Icons.language, color: p[SkRole.sectionWords]),
+            const SizedBox(width: 10),
+            Expanded(child: Text(SkSection.language.title)),
+          ],
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(ctx).pop(),
-          child: Text(tr('cancel')),
+        contentPadding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+        content: SizedBox(
+          width: 340,
+          child: SkLanguageList(
+            current: current,
+            onPick: (locale) {
+              Navigator.of(ctx).pop();
+              skSetLanguage(context, locale);
+            },
+          ),
         ),
-      ],
-    ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(tr('cancel')),
+          ),
+        ],
+      );
+    },
   );
 }
 
-class SkLanguageList extends StatelessWidget {
+/// The body of the dialog: 日本語 and English as two full-width pills that
+/// never scroll, and under them the framed box, which scrolls by itself.
+class SkLanguageList extends StatefulWidget {
   const SkLanguageList({
     super.key,
     required this.current,
@@ -126,46 +159,104 @@ class SkLanguageList extends StatelessWidget {
   final ValueChanged<Locale?> onPick;
 
   @override
+  State<SkLanguageList> createState() => _SkLanguageListState();
+}
+
+class _SkLanguageListState extends State<SkLanguageList> {
+  final _currentRow = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    // The dialog opens with the current row of the box in view.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final row = _currentRow.currentContext;
+      if (row != null) Scrollable.ensureVisible(row, alignment: 0.5);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final p = SkPalette.of(context);
-    final rows = <SkLanguage?>[null, ...skOfferedLanguages(current)];
-    final chosen = rows.indexWhere((l) => l?.locale == current);
-    return SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            // A hairline between rows, inset to the text; none directly
-            // above or below the current row's pill.
-            if (i > 0 && i != chosen && i - 1 != chosen)
-              Container(
-                height: 1,
-                margin: const EdgeInsets.only(left: 44, right: 12),
-                color: p[SkRole.menuDivider],
-              ),
-            _SkLanguageRow(
-              language: rows[i],
-              chosen: i == chosen,
-              onTap: () => onPick(rows[i]?.locale),
-            ),
-          ],
+    final current = widget.current;
+    final offered = skOfferedLanguages(current);
+    final pinned = offered.take(skPinnedLanguages).toList();
+    // In the box: “System default” first, then every other language.
+    final boxed = <SkLanguage?>[null, ...offered.skip(skPinnedLanguages)];
+    final chosen = boxed.indexWhere((l) => l?.locale == current);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final l in pinned) ...[
+          _SkLanguageRow(
+            language: l,
+            chosen: l.locale == current,
+            pill: true,
+            onTap: () => widget.onPick(l.locale),
+          ),
+          const SizedBox(height: 6),
         ],
-      ),
+        const SizedBox(height: 4),
+        Flexible(
+          child: Container(
+            key: const ValueKey('skLanguageBox'),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(_boxRadius),
+              border: Border.all(color: p[SkRole.dialogFrame], width: 1),
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < boxed.length; i++) ...[
+                    // A hairline between rows, inset to the box; none
+                    // directly above or below the current row's pill.
+                    if (i > 0 && i != chosen && i - 1 != chosen)
+                      Container(
+                        height: 1,
+                        margin: const EdgeInsets.symmetric(horizontal: 10),
+                        color: p[SkRole.menuDivider],
+                      ),
+                    _SkLanguageRow(
+                      key: i == chosen ? _currentRow : null,
+                      language: boxed[i],
+                      chosen: i == chosen,
+                      pill: i == chosen,
+                      onTap: () => widget.onPick(boxed[i]?.locale),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
 
+const double _boxRadius = 18;
+
+/// One language: a pill (the pinned pair, and the current row of the box) or
+/// a plain row. Left to right: the selection mark, the flag, the name with
+/// the country beneath, and the tag in a column of its own.
 class _SkLanguageRow extends StatelessWidget {
   const _SkLanguageRow({
+    super.key,
     required this.language,
     required this.chosen,
+    required this.pill,
     required this.onTap,
   });
 
-  /// Null: “System default”, which has no country line and no tag.
+  /// Null: “System default”, which has a globe, no country line and no tag.
   final SkLanguage? language;
   final bool chosen;
+  final bool pill;
   final VoidCallback onTap;
 
   @override
@@ -181,19 +272,21 @@ class _SkLanguageRow extends StatelessWidget {
     );
     final small = theme.textTheme.bodySmall?.copyWith(color: gold);
     final region = language?.region ?? '';
+    final flagHeight = 1.25 * (name?.fontSize ?? 16);
     return Material(
       type: MaterialType.transparency,
-      shape: chosen
+      shape: pill
           ? StadiumBorder(
               side: BorderSide(
                 color: p[SkRole.dialogButtonFrame],
-                width: skPillMainWidth,
+                width: chosen ? skPillMainWidth : skPillRegularWidth,
               ),
             )
           : null,
-      clipBehavior: chosen ? Clip.antiAlias : Clip.none,
+      clipBehavior: pill ? Clip.antiAlias : Clip.none,
       child: InkWell(
         onTap: onTap,
+        customBorder: pill ? const StadiumBorder() : null,
         splashColor: ink.withValues(alpha: 0.3),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -223,7 +316,14 @@ class _SkLanguageRow extends StatelessWidget {
                         )
                       : null,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
+                Image.asset(
+                  skFlagAsset(language?.flag),
+                  height: flagHeight,
+                  filterQuality: FilterQuality.medium,
+                  excludeFromSemantics: true,
+                ),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
