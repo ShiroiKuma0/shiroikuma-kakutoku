@@ -1,7 +1,8 @@
-# 白い熊 獲得 — fork changelog
+# 白い熊 獲得 — changelog
 
-Everything built on top of stock [Obtainium](https://github.com/ImranR98/Obtainium). Upstream's own
-notes live in the GitHub release history; this file tracks only the fork's changes.
+Everything built on top of stock [Obtainium](https://github.com/ImranR98/Obtainium), newest
+first. Upstream keeps no changelog file — its own notes live in the GitHub release history — so
+this file is the whole changelog. Should upstream add one, its text goes below ours, untouched.
 
 ## 1.7.5+004 — current
 

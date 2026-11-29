@@ -1,6 +1,6 @@
 ---
 name: publish-version
-description: Publish the latest built shiroikuma-kakutoku APK as a GitHub release of the fork — create the version tag, attach the APK, update the fork README and the fork changelog (CHANGELOG-shiroikuma.md), ensure the GitHub default branch is `custom` so the repo page lands on our work, and write specific release notes. Use when the user says publish / release / cut a version / ship this build / make a GitHub release / publish the latest build.
+description: Publish the latest built shiroikuma-kakutoku APK as a GitHub release of the fork — create the version tag, attach the APK, update the fork README and the fork changelog (CHANGELOG.md), ensure the GitHub default branch is `custom` so the repo page lands on our work, and write specific release notes. Use when the user says publish / release / cut a version / ship this build / make a GitHub release / publish the latest build.
 ---
 
 # Publish a kakutoku version to GitHub
@@ -59,8 +59,8 @@ If `$APK` is empty, stop and tell the user there's no built APK to publish (run 
    “📥 Latest release: [`<VERSION>`](…/releases/latest)” line, licence note, upstream credit).
    On later publishes just update the version in that line.
 
-3. **Update `CHANGELOG-shiroikuma.md`** (the fork changelog — never fold fork notes into any
-   upstream file). Keep it **specific — list everything**. Rename the `## <old> — current` heading
+3. **Update `CHANGELOG.md`** (the one changelog: the fork's history on top; upstream keeps no
+   such file, and should it add one, its text goes below ours, untouched). Keep it **specific — list everything**. Rename the `## <old> — current` heading
    to the released version and add a fresh `## <new> — current` section above it summarising what
    changed **since the last tag**:
    ```bash
@@ -71,7 +71,7 @@ If `$APK` is empty, stop and tell the user there's no built APK to publish (run 
 
 4. **Commit the docs** on `custom` and push:
    ```bash
-   git add README.md CHANGELOG-shiroikuma.md
+   git add README.md CHANGELOG.md
    git commit -m "Release <VERSION>: README + changelog"
    git push origin custom
    ```
@@ -88,7 +88,7 @@ If `$APK` is empty, stop and tell the user there's no built APK to publish (run 
    git push origin "$TAG"
    NOTES="$HOME/tmp/kakutoku_release_notes.md"
    # the current version's changelog section, heading line dropped (to the next "## " or EOF):
-   sed -n "/^## ${VERSION} —/,/^## [0-9]/p" CHANGELOG-shiroikuma.md | sed '/^## [0-9]/d' | tail -n +2 > "$NOTES"
+   sed -n "/^## ${VERSION} —/,/^## [0-9]/p" CHANGELOG.md | sed '/^## [0-9]/d' | tail -n +2 > "$NOTES"
    gh release create "$TAG" "$APK" -R "$REPO" \
      --target custom \
      --title "白い熊 獲得 $VERSION" \
