@@ -16,6 +16,7 @@ import 'package:obtainium/providers/app_json_migration.dart';
 import 'package:obtainium/providers/apps_provider.dart';
 import 'package:obtainium/providers/notifications_provider.dart';
 import 'package:obtainium/providers/settings_provider.dart';
+import 'package:obtainium/providers/sk_hidden_package.dart';
 import 'package:obtainium/providers/sk_linked_version.dart';
 import 'package:obtainium/providers/source_provider.dart';
 import 'package:obtainium/utils/app_id_utils.dart';
@@ -301,7 +302,11 @@ extension AppsProviderLifecycle on AppsProvider {
       };
       // Fork: hand the same enumeration to the installed-app picker, so it
       // needs no package-manager call of its own.
-      skSetInstalledPackages(installedAppsData);
+      // Fork: the picker's pool also holds the builds hidden on this device.
+      skSetInstalledPackages([
+        ...installedAppsData,
+        ...await skHiddenPackages(installedAppsData),
+      ]);
       final List<String> removedAppIds = [];
       final List<App> correctedApps = [];
       await Future.wait(
@@ -370,9 +375,10 @@ extension AppsProviderLifecycle on AppsProvider {
                   final linkedPackage = skLinkedPackage(app);
                   final PackageInfo? linkedInfo = linkedPackage == null
                       ? null
-                      : installedAppsMap[linkedPackage];
-                  final String? linkedLabel = await linkedInfo?.applicationInfo
-                      ?.getAppLabel();
+                      : installedAppsMap[linkedPackage] ??
+                            // A hidden build is in no bulk listing.
+                            await skLinkedInfo(linkedPackage);
+                  final String? linkedLabel = await skLinkedLabel(linkedInfo);
                   // Reconcile differences between the installed and recorded install info
                   final moddedApp = reconcileInstallStatus(
                     app,
@@ -489,7 +495,9 @@ extension AppsProviderLifecycle on AppsProvider {
         icon = await readCachedAppIconSafely(cachedIcon);
         needsCacheWrite = icon == null;
       }
-      icon ??= await loadAppIconSafely(iconSource?.applicationInfo?.getAppIcon);
+      icon ??= await loadAppIconSafely(
+        iconSource == null ? null : () => skLinkedIcon(iconSource),
+      );
       if (icon != null && (!alreadyCached || needsCacheWrite)) {
         unawaited(writeCachedAppIconSafely(cachedIcon, icon));
       }
@@ -543,16 +551,17 @@ extension AppsProviderLifecycle on AppsProvider {
                       this.apps[app.id]!.linkedInfo?.packageName ==
                           linkedPackage
                   ? this.apps[app.id]!.linkedInfo
-                  : await getInstalledInfo(linkedPackage));
+                  : await skLinkedInfo(linkedPackage));
         // Fork: a linked app shows the local build's icon and label, since
         // the tracked upstream package itself is not installed here.
         final String? linkedLabel = canReuse && linkedInfo != null
             ? this.apps[app.id]!.linkedLabel
-            : await linkedInfo?.applicationInfo?.getAppLabel();
+            : await skLinkedLabel(linkedInfo);
+        final iconSource = skIconSource(app, info, linkedInfo);
         final Uint8List? icon = canReuse
             ? this.apps[app.id]!.icon
             : await loadAppIconSafely(
-                skIconSource(app, info, linkedInfo)?.applicationInfo?.getAppIcon,
+                iconSource == null ? null : () => skLinkedIcon(iconSource),
                 fallback: this.apps[app.id]?.icon,
               );
         if (!canReuse && linkedInfo != null && icon != null) {

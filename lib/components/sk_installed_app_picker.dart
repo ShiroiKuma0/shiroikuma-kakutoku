@@ -14,6 +14,7 @@ import 'package:android_package_manager/android_package_manager.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:obtainium/sk_material.dart';
 import 'package:obtainium/components/sk_pills.dart';
+import 'package:obtainium/providers/sk_hidden_package.dart';
 import 'package:obtainium/providers/sk_linked_version.dart';
 import 'package:obtainium/providers/source_provider.dart';
 
@@ -84,7 +85,7 @@ class _SkInstalledAppPickerDialogState
         .toList();
     await Future.wait(
       pending.map((p) async {
-        final label = await p.applicationInfo?.getAppLabel();
+        final label = await skLinkedLabel(p);
         if (label != null && label.trim().isNotEmpty) {
           _labels[p.packageName!] = label.trim();
         }
@@ -96,7 +97,7 @@ class _SkInstalledAppPickerDialogState
   Future<Uint8List?> _icon(PackageInfo info) async {
     final pkg = info.packageName!;
     if (_icons.containsKey(pkg)) return _icons[pkg];
-    final icon = await info.applicationInfo?.getAppIcon();
+    final icon = await skLinkedIcon(info);
     _icons[pkg] = icon;
     return icon;
   }

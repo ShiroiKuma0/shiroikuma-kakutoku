@@ -11,6 +11,7 @@ import 'package:obtainium/components/sk_pills.dart';
 import 'package:obtainium/components/sk_ui_widgets.dart';
 import 'package:obtainium/pages/sk_ui_page.dart';
 import 'package:obtainium/providers/settings_provider.dart';
+import 'package:obtainium/providers/sk_hidden_package.dart';
 import 'package:obtainium/providers/sk_ui_provider.dart';
 import 'package:obtainium/sk_material.dart';
 import 'package:obtainium/sk_strings.dart';
@@ -257,6 +258,16 @@ void main() {
       );
       await tester.tap(find.text('System default'));
       expect(picked, isNull);
+    });
+  });
+
+  group('a linked build that is hidden', () {
+    test('counts as installed only with FLAG_INSTALLED', () {
+      // Hidden by 白い熊 応用管理: installed for this user.
+      expect(skIsInstalledFlag(0x00800000 | 0x1), isTrue);
+      // Removed with its data kept: answered by the same query, not present.
+      expect(skIsInstalledFlag(0x1), isFalse);
+      expect(skIsInstalledFlag(null), isFalse);
     });
   });
 
