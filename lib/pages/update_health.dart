@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:obtainium/sk_material.dart';
 import 'package:obtainium/components/app_list_tile.dart';
+import 'package:obtainium/components/sk_pills.dart';
 import 'package:obtainium/components/ui_widgets.dart';
 import 'package:obtainium/models/app.dart';
 import 'package:obtainium/pages/app_additional_options.dart';
 import 'package:obtainium/providers/apps_provider.dart';
 import 'package:obtainium/providers/settings_provider.dart';
+import 'package:obtainium/providers/sk_ui_provider.dart';
 import 'package:obtainium/theme.dart';
 import 'package:obtainium/utils/update_health.dart';
 import 'package:provider/provider.dart';
@@ -241,16 +243,34 @@ class UpdateHealthPage extends StatelessWidget {
             app,
             action == _IgnoreAction.permanently,
           ),
-          itemBuilder: (ctx) => [
-            PopupMenuItem(
-              value: _IgnoreAction.currentVersion,
-              child: Text(tr('ignoreForThisVersion')),
-            ),
-            PopupMenuItem(
-              value: _IgnoreAction.permanently,
-              child: Text(tr('ignorePermanently')),
-            ),
-          ],
+          // Fork: an action menu — full-width pills with their icon, in
+          // the rose of what mutes. Upstream's plain rows while the 白い熊
+          // 獲得 UI is off.
+          itemBuilder: (ctx) => SkPalette.maybeOf(ctx) != null
+              ? [
+                  SkMenuItem(
+                    value: _IgnoreAction.currentVersion,
+                    label: tr('ignoreForThisVersion'),
+                    icon: Icons.notifications_paused_outlined,
+                    role: SkIconRole.block,
+                  ),
+                  SkMenuItem(
+                    value: _IgnoreAction.permanently,
+                    label: tr('ignorePermanently'),
+                    icon: Icons.notifications_off_outlined,
+                    role: SkIconRole.block,
+                  ),
+                ]
+              : [
+                  PopupMenuItem(
+                    value: _IgnoreAction.currentVersion,
+                    child: Text(tr('ignoreForThisVersion')),
+                  ),
+                  PopupMenuItem(
+                    value: _IgnoreAction.permanently,
+                    child: Text(tr('ignorePermanently')),
+                  ),
+                ],
         ),
         onTap: () => unawaited(
           showAppAdditionalOptions(
