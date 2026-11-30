@@ -163,3 +163,8 @@ on the device (frozen by 白い熊 応用管理) is found again — `lib/provide
 asks with `MATCH_UNINSTALLED_PACKAGES` and accepts only `FLAG_INSTALLED`, and the picker offers
 hidden apps too; the “App language” dialog in the look of 2026-11-27 (pinned pills, framed box,
 flags); the ⋮ menu of Update health in pill rows.
+Build `1.7.5+005` (versionCode `23630005`, released 2026-11-30): the GitLab source follows
+commits like the GitHub one (same `trackCommits…` keys); both write a followed commit through
+`skCommitVersion` as `<version>+<date>.<HH-MM>.g<sha>` in UTC; `skIsOutdated` compares a
+git-pinned linked build against a bare release by `skGitPinBase`. Tests in
+`test/sk_linked_version_test.dart`.

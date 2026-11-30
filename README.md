@@ -15,7 +15,7 @@ trusted, and a tightened edge-to-edge main screen.
 
 Installs **side-by-side** with Obtainium (app id `shiroikuma.kakutoku`).
 
-**📥 Latest release: [`1.7.5+004`](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases)
+**📥 Latest release: [`1.7.5+005`](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases)
 
 </div>
 
@@ -46,10 +46,11 @@ Android port, say) be told apart. Leave it as found and it stays automatic, foll
 and your build's label.
 
 ## 🌱 Follow git commits, not just releases
-For a GitHub project whose releases stand still for months while its branch moves daily, follow
-**commits** instead: the head is reported as `<upstream version>.<commit date>.g<8-char sha>` —
-exactly the shape our git-versioned forks carry, right down to the version it sits on — and "up to
-date" means *your build is rebased onto that commit*. No version arithmetic, no false updates when
+For a **GitHub or GitLab** project whose releases stand still for months while its branch moves
+daily, follow **commits** instead: the head is reported as
+`<upstream version>+<commit date>.<HH-MM>.g<8-char sha>` (UTC) — exactly the string our
+git-versioned forks carry, so an up-to-date entry shows the same line twice — and "up to date"
+means *your build is rebased onto that commit*. No version arithmetic, no false updates when
 a tag is re-cut; the sha decides. A fork rebased onto **several** upstreams pins one sha per
 upstream, and **every** sha in the version is read, so each upstream gets its own entry and each
 matches its own pin. Pick a branch to follow, and the release-only options grey themselves out
@@ -57,7 +58,9 @@ while commits are followed rather than quietly undoing the setting. Where the pr
 lives in a **file** rather than in a tag — Jami keeps `versionName = "20260731-01"` in its
 `build.gradle.kts` and tags only `android/release_502` — name that file and, if the default
 `versionName = "…"` does not fit, a regex; it is read **at the followed commit's own sha**, so the
-version and the sha always describe the same commit.
+version and the sha always describe the same commit. And an entry that still follows
+**releases** no longer cries wolf at a git-pinned build: `4.8.5+2026-11-28.08-05.g5bfabd01`
+measured against the release `4.8.5` is current, until a release above 4.8.5 appears.
 
 ## ✅ Wave a push through without rebuilding
 Not every commit upstream is worth a rebase and a rebuild — but until now the download arrow sat

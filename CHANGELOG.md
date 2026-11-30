@@ -4,7 +4,45 @@ Everything built on top of stock [Obtainium](https://github.com/ImranR98/Obtaini
 first. Upstream keeps no changelog file — its own notes live in the GitHub release history — so
 this file is the whole changelog. Should upstream add one, its text goes below ours, untouched.
 
-## 1.7.5+004 — current
+## 1.7.5+005 — current
+
+Base: upstream Obtainium **1.7.5** (`versionCode` 2363), fork `versionCode` `23630005`.
+
+Following commits reaches GitLab, and an entry that follows releases stops calling a git-pinned
+build outdated.
+
+**Download:** `shiroikuma-kakutoku_1.7.5+005_arm64-v8a.apk` — the signed release build for
+arm64 phones.
+
+### GitLab follows commits
+- **“Follow commits instead of releases” on GitLab entries**, with the same three fields as on
+  GitHub: the branch to follow, the file to read the upstream version from, and the regular
+  expression for that file. Until now a GitLab entry could only follow releases, so a fork
+  rebased onto every push of a GitLab project had nothing to be measured against.
+- **The version is read at the followed commit itself** from the named file; without one it is
+  the newest release tag, then the newest tag. It is a label only — the commit decides.
+- **“Fall back to older releases” greys out** while commits are followed, and the entry is
+  track-only for as long, as on GitHub.
+- The date under the version opens the commit on GitLab.
+
+### One spelling for a followed commit
+- **A followed commit is written as the forks write it:**
+  `<upstream version>+<date>.<HH-MM>.g<sha>`, date and time in UTC — on GitHub and GitLab alike.
+  GitHub entries used to read `<version>.<date>.g<sha>`; an up-to-date entry now shows the same
+  string for “Installed” and “Latest”.
+- Nothing stored has to change: entries are matched by the commit, so marks set with “Set as
+  updated” under the old spelling keep holding.
+
+### A git-pinned build against a release
+- **A linked build that carries a git pin is current against the release it sits on.** An entry
+  that follows releases reports `4.8.5`, the build reads `4.8.5+2026-11-28.08-05.g5bfabd01`, and
+  the two could not be ordered — so the entry said “Rebase & build” forever, however fresh the
+  rebase. The version under the pin is now compared instead: current against `4.8.5` and below,
+  outdated as soon as a release above it appears.
+- Applies to linked entries with “only if newer” on; every form of the pin is understood, the
+  older dotted ones and builds pinned to several upstreams included.
+
+## 1.7.5+004
 
 Base: upstream Obtainium **1.7.5** (`versionCode` 2363), fork `versionCode` `23630004`.
 
