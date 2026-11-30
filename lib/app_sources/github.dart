@@ -8,6 +8,7 @@ import 'package:obtainium/components/generated_form_model.dart';
 import 'package:obtainium/custom_errors.dart';
 import 'package:obtainium/core/logging/app_logger.dart';
 import 'package:obtainium/providers/settings_provider.dart';
+import 'package:obtainium/providers/sk_linked_version.dart';
 import 'package:obtainium/providers/source_provider.dart';
 import 'package:obtainium/utils/update_health.dart';
 import 'package:obtainium/utils/min_update_age.dart';
@@ -1093,6 +1094,9 @@ class GitHub extends AppSource {
   /// a version file is named without a regex of its own.
   static const String _defaultVersionFileRegEx = r'versionName\s*=\s*"([^"]+)"';
 
+  /// The same, for the other sources that follow commits (GitLab).
+  static const String skDefaultVersionFileRegEx = _defaultVersionFileRegEx;
+
   /// Fork: a tag name as a version number — "v0.2.79" -> "0.2.79", the form
   /// our forks carry in their own version names. Null for an empty tag.
   String? _versionFromTag(String? tag) {
@@ -1196,9 +1200,9 @@ class GitHub extends AppSource {
   }
 
   /// Fork: the newest commit on the tracked branch, as a pseudo-release whose
-  /// version mirrors the `<upstream version>.<commit date>.g<8-char sha>` name
-  /// our git-versioned forks embed in their own version — so "up to date"
-  /// means "rebased onto this commit".
+  /// version is the `<upstream version>+<date>.<HH-MM>.g<8-char sha>` name our
+  /// git-versioned forks embed in their own version ([skCommitVersion]) — so
+  /// "up to date" means "rebased onto this commit", and reads identical.
   ///
   /// The date is the commit's committer date **in UTC**, and is there to sort:
   /// a sha alone orders builds arbitrarily. UTC is not a detail — GitHub
@@ -1245,21 +1249,14 @@ class GitHub extends AppSource {
     final DateTime? commitDate = dateString != null
         ? DateTime.tryParse(dateString)
         : null;
-    final String datePrefix = commitDate != null
-        ? '${commitDate.toUtc().toIso8601String().substring(0, 10)}.'
-        : '';
     // A named version file wins: it is the version the followed commit itself
     // declares, where the release tag is only the newest one the repo happens
     // to carry. Falls back when unset, unreadable or unmatched.
     final String? upstreamVersion =
         await _fetchVersionFromRepoFile(apiUrl, sha, additionalSettings) ??
         await _fetchUpstreamVersionPrefix(apiUrl, additionalSettings);
-    final String versionPrefix = upstreamVersion != null
-        ? '$upstreamVersion.'
-        : '';
     return APKDetails(
-      '$versionPrefix$datePrefix'
-      'g${sha.substring(0, 8)}',
+      skCommitVersion(upstreamVersion, commitDate, sha),
       [],
       getAppNames(standardUrl),
       releaseDate: commitDate,

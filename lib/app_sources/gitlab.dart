@@ -5,6 +5,7 @@ import 'package:http/http.dart';
 import 'package:obtainium/app_sources/github.dart';
 import 'package:obtainium/custom_errors.dart';
 import 'package:obtainium/providers/settings_provider.dart';
+import 'package:obtainium/providers/sk_linked_version.dart';
 import 'package:obtainium/providers/source_provider.dart';
 import 'package:obtainium/utils/min_update_age.dart';
 import 'package:obtainium/components/generated_form_model.dart';
@@ -55,8 +56,57 @@ class GitLab extends AppSource {
   List<List<GeneratedFormItem>>
   get additionalSourceAppSpecificSettingFormItems => [
     [GeneratedFormHeader(label: tr('sectionReleaseSelection'))],
-    AppSource.fallbackToOlderReleasesFormItem,
+    // Fork: AppSource.fallbackToOlderReleasesFormItem, greyed out while
+    // commits are followed — there are no releases to fall back to then.
+    [
+      GeneratedFormSwitch(
+        'fallbackToOlderReleases',
+        label: tr('fallbackToOlderReleases'),
+        value: true,
+        disabledBy: const ['trackCommits'],
+      ),
+    ],
+    // Fork: follow the project's commits instead of its releases, as the
+    // GitHub source does — for upstreams we rebase onto and build ourselves
+    // (see sk_linked_version.dart). Same keys, so both sources read alike.
+    [
+      GeneratedFormSwitch(
+        'trackCommits',
+        label: tr('trackCommits'),
+        value: false,
+        excludes: const ['fallbackToOlderReleases'],
+      ),
+    ],
+    [
+      GeneratedFormTextField(
+        'trackCommitsBranch',
+        label: tr('trackCommitsBranch'),
+        required: false,
+        hint: tr('defaultBranch'),
+      ),
+    ],
+    [
+      GeneratedFormTextField(
+        'trackCommitsVersionFile',
+        label: tr('trackCommitsVersionFile'),
+        required: false,
+        hint: 'app/build.gradle.kts',
+      ),
+    ],
+    [
+      GeneratedFormTextField(
+        'trackCommitsVersionRegEx',
+        label: tr('trackCommitsVersionRegEx'),
+        required: false,
+        hint: GitHub.skDefaultVersionFileRegEx,
+        additionalValidators: [(value) => regExValidator(value)],
+      ),
+    ],
   ];
+
+  @override
+  bool enforceTrackOnlyFor(Map<String, dynamic> additionalSettings) =>
+      enforceTrackOnly || additionalSettings['trackCommits'] == true;
 
   @override
   String sourceSpecificStandardizeURL(String url, {bool forSelection = false}) {
@@ -138,11 +188,145 @@ class GitLab extends AppSource {
         : '$assetUrl${Uri.parse(assetUrl).query.isEmpty ? '?' : '&'}$optionalAuth';
   }
 
+  /// Fork: the version a file of the repo declares, read out of its text —
+  /// the first group of the entry's regular expression, or of the Gradle
+  /// `versionName = "…"` literal when none is given. Null when nothing matches.
+  static String? skVersionFromFileText(String text, String? pattern) {
+    final p = pattern?.trim() ?? '';
+    final RegExpMatch? match;
+    try {
+      match = RegExp(
+        p.isEmpty ? GitHub.skDefaultVersionFileRegEx : p,
+      ).firstMatch(text);
+    } catch (_) {
+      return null;
+    }
+    if (match == null) return null;
+    final version = (match.groupCount >= 1 ? match.group(1) : match.group(0))
+        ?.trim();
+    return version == null || version.isEmpty
+        ? null
+        : skDisplayVersion(version);
+  }
+
+  /// Fork: the upstream version the followed commit sits on. The named version
+  /// file, read at that very commit, wins; otherwise the newest release tag,
+  /// then the newest tag. Best-effort throughout: the version is a label in
+  /// front of the commit and never decides whether a build is current, so a
+  /// failure here leaves it off instead of failing the update check.
+  Future<String?> _fetchCommitUpstreamVersion(
+    String projectApi,
+    String sha,
+    String optionalAuth,
+    Map<String, dynamic> additionalSettings,
+  ) async {
+    final auth = optionalAuth.isEmpty ? '' : '&$optionalAuth';
+    final path = (additionalSettings['trackCommitsVersionFile'] as String?)
+        ?.trim();
+    if (path != null && path.isNotEmpty) {
+      try {
+        final Response res = await sourceRequest(
+          '$projectApi/repository/files/${Uri.encodeComponent(path)}/raw'
+          '?ref=$sha$auth',
+          additionalSettings,
+        );
+        if (res.statusCode == 200) {
+          final version = skVersionFromFileText(
+            utf8.decode(res.bodyBytes, allowMalformed: true),
+            additionalSettings['trackCommitsVersionRegEx'] as String?,
+          );
+          if (version != null) return version;
+        }
+      } catch (_) {}
+    }
+    for (final (listPath, key) in const [
+      ('releases', 'tag_name'),
+      ('repository/tags', 'name'),
+    ]) {
+      try {
+        final Response res = await sourceRequest(
+          '$projectApi/$listPath?per_page=1$auth',
+          additionalSettings,
+        );
+        if (res.statusCode != 200) continue;
+        final decoded = jsonDecode(res.body);
+        if (decoded is! List || decoded.isEmpty) continue;
+        final tag = (decoded.first?[key] as String?)?.trim();
+        if (tag != null && tag.isNotEmpty) return skDisplayVersion(tag);
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  /// Fork: the newest commit on the followed branch as a pseudo-release, its
+  /// version in the form our git-versioned forks carry ([skCommitVersion]) —
+  /// so "up to date" means "rebased onto this commit".
+  Future<APKDetails> _fetchLatestCommitDetails(
+    String standardUrl,
+    Map<String, dynamic> additionalSettings,
+  ) async {
+    final names = _gh.getAppNames(standardUrl);
+    final String projectApi =
+        'https://${hosts[0]}/api/v4/projects/'
+        '${Uri.encodeComponent(names.author)}%2F${Uri.encodeComponent(names.name)}';
+    final String? pat = await getPATIfAny(
+      hostChanged ? additionalSettings : {},
+    );
+    final String optionalAuth = (pat != null) ? 'private_token=$pat' : '';
+    final branch = (additionalSettings['trackCommitsBranch'] as String?)
+        ?.trim();
+    final String query = [
+      'per_page=1',
+      if (branch != null && branch.isNotEmpty)
+        'ref_name=${Uri.encodeQueryComponent(branch)}',
+      if (optionalAuth.isNotEmpty) optionalAuth,
+    ].join('&');
+    final Response res = await sourceRequest(
+      '$projectApi/repository/commits?$query',
+      additionalSettings,
+    );
+    ensureHttpSuccess(res);
+    final decoded = jsonDecode(res.body);
+    if (decoded is! List || decoded.isEmpty) {
+      throw NoReleasesError();
+    }
+    final commit = decoded.first;
+    final String? sha = commit['id'] as String?;
+    if (sha == null || sha.length < 8) {
+      throw NoReleasesError();
+    }
+    final dateString = commit['committed_date'] ?? commit['created_at'];
+    final DateTime? commitDate = dateString != null
+        ? DateTime.tryParse(dateString.toString())
+        : null;
+    final String? upstreamVersion = await _fetchCommitUpstreamVersion(
+      projectApi,
+      sha,
+      optionalAuth,
+      additionalSettings,
+    );
+    return APKDetails(
+      skCommitVersion(upstreamVersion, commitDate, sha),
+      [],
+      AppNames(names.author, names.name.split('/').last),
+      releaseDate: commitDate,
+      changeLog: commit['message'] as String?,
+      releaseUrl: '$standardUrl/-/commit/$sha',
+    );
+  }
+
   @override
   Future<APKDetails> getLatestAPKDetails(
     String standardUrl,
     Map<String, dynamic> additionalSettings,
   ) async {
+    if (additionalSettings['trackCommits'] == true) {
+      try {
+        return await _fetchLatestCommitDetails(standardUrl, additionalSettings);
+      } catch (e) {
+        rethrowOrWrapError(e);
+      }
+    }
     try {
       final names = _gh.getAppNames(standardUrl);
       final String projectUriComponent =

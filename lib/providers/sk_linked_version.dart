@@ -244,6 +244,48 @@ String? skExtractCommit(String version) {
   return commits.isEmpty ? null : commits.first;
 }
 
+/// The version a followed commit is reported as, in the form the git-versioning
+/// skill pins our forks to, so that a build rebased onto that commit shows the
+/// very same string as its upstream:
+///   "6.3.0-alpha+2026-11-25.14-42.gec6ae0ba"
+///
+/// Date and time are the commit's committer date **in UTC** — the only
+/// rendering both sides can compute, since a forge may normalise the offset
+/// away. Each part is left out when unknown; the `g<sha>` always stands, and
+/// it alone decides whether a build is current (see [skIsOutdated]).
+String skCommitVersion(
+  String? upstreamVersion,
+  DateTime? committed,
+  String sha,
+) {
+  final parts = <String>[];
+  if (committed != null) {
+    final iso = committed.toUtc().toIso8601String();
+    parts.add(iso.substring(0, 10));
+    parts.add('${iso.substring(11, 13)}-${iso.substring(14, 16)}');
+  }
+  parts.add('g${sha.substring(0, sha.length < 8 ? sha.length : 8)}');
+  final version = upstreamVersion?.trim() ?? '';
+  return '${version.isEmpty ? '' : '$version+'}${parts.join('.')}';
+}
+
+/// The tail a git pin adds to an upstream version: an optional date, an
+/// optional time and the `g<sha>`, once per upstream the build is rebased on.
+final RegExp _gitPinTail = RegExp(
+  r'(?:(?:^|[.\-_+])(?:\d{4}-\d{2}-\d{2}[.\-_+](?:\d{2}-\d{2}[.\-_+])?)?'
+  r'g[0-9a-f]{7,40})+$',
+);
+
+/// The upstream version a git-pinned version string sits on —
+/// "4.8.5+2026-11-28.08-05.g5bfabd01" -> "4.8.5". Null when the string carries
+/// no pin, or is nothing but one.
+String? skGitPinBase(String version) {
+  final v = version.trim().toLowerCase();
+  final match = _gitPinTail.firstMatch(v);
+  if (match == null || match.start == 0) return null;
+  return version.trim().substring(0, match.start);
+}
+
 /// Whether two commit hashes denote the same commit. Lengths can differ (8
 /// characters here, more elsewhere), so the shorter is matched as a prefix.
 bool skCommitsMatch(String a, String b) => a.startsWith(b) || b.startsWith(a);
@@ -334,6 +376,17 @@ bool skIsOutdated(App app) {
   if (skLinkedPackage(app) == null ||
       !app.settings.getBool(skUpdateOnlyIfNewerKey, defaultValue: true)) {
     return true;
+  }
+  // A git-pinned build measured against a source that names no commit — a
+  // release tag: the pin's date and sha cannot be ordered against "4.8.5", so
+  // the upstream version the pin sits on is compared instead. A build on
+  // 4.8.5's line is current until a release above 4.8.5 appears.
+  if (installedCommits.isNotEmpty && latestCommits.isEmpty) {
+    final base = skGitPinBase(installed);
+    if (base != null) {
+      final baseCmp = skCompareVersions(app.latestVersion, base);
+      if (baseCmp != null) return baseCmp > 0;
+    }
   }
   final cmp = skCompareVersions(app.latestVersion, installed);
   return cmp == null || cmp > 0;
