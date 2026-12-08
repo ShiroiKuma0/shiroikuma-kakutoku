@@ -2,9 +2,33 @@
 
 Everything built on top of stock [Obtainium](https://github.com/ImranR98/Obtainium), newest
 first. Upstream keeps no changelog file — its own notes live in the GitHub release history — so
-this file is the whole changelog. Should upstream add one, its text goes below ours, untouched.
+this file is the whole changelog. Should upstream add a changelog file, it stays upstream’s and
+is never touched.
 
-## 1.7.5+005 — current
+## Unreleased
+
+### 白い熊 獲得
+- **A tag that is no version number is never a version prefix.** An entry that follows commits
+  took the first tag GitHub lists as the upstream version in front of the commit; the Emacs
+  mirror has no releases and lists `ttn-vms-21-2-B4` first, so the latest version read
+  `ttn-vms-21-2-B4+2026-12-06.18-06.g2927c664`. A tag now counts only when it starts with a
+  digit, or with “v” and a digit — on GitHub and GitLab alike; otherwise the prefix is left off.
+- **The “Compared against” note no longer reads like an update.** Its arrow from the linked
+  build’s version to the compared part looked like installed → latest, with ours the higher.
+  It is one line now; the linked build’s version and the compared part are spelled out
+  (“Its version”, “Compared as”) only when the entry’s own strip pattern removes more or less
+  than our build counter.
+- **Our own version code.** `versionCode` is a plain number, `FORK_VERSION_CODE` in
+  `fork.properties`, one higher with every build (from `23630007`), no longer computed from
+  upstream’s code. The build counter restarts at `+000` by itself when upstream’s version name
+  changes.
+- **The build guards its output:** it refuses to overwrite an existing APK, and refuses one
+  that is not signed with the release key or carries an unexpected package, version name or code.
+- The fork’s changelog is now `CHANGELOG-shiroikuma.md`.
+
+## 1.7.5+005 — 2026-11-30
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.7.5** (`versionCode` 2363), fork `versionCode` `23630005`.
 
@@ -14,7 +38,7 @@ build outdated.
 **Download:** `shiroikuma-kakutoku_1.7.5+005_arm64-v8a.apk` — the signed release build for
 arm64 phones.
 
-### GitLab follows commits
+#### GitLab follows commits
 - **“Follow commits instead of releases” on GitLab entries**, with the same three fields as on
   GitHub: the branch to follow, the file to read the upstream version from, and the regular
   expression for that file. Until now a GitLab entry could only follow releases, so a fork
@@ -25,7 +49,7 @@ arm64 phones.
   track-only for as long, as on GitHub.
 - The date under the version opens the commit on GitLab.
 
-### One spelling for a followed commit
+#### One spelling for a followed commit
 - **A followed commit is written as the forks write it:**
   `<upstream version>+<date>.<HH-MM>.g<sha>`, date and time in UTC — on GitHub and GitLab alike.
   GitHub entries used to read `<version>.<date>.g<sha>`; an up-to-date entry now shows the same
@@ -33,7 +57,7 @@ arm64 phones.
 - Nothing stored has to change: entries are matched by the commit, so marks set with “Set as
   updated” under the old spelling keep holding.
 
-### A git-pinned build against a release
+#### A git-pinned build against a release
 - **A linked build that carries a git pin is current against the release it sits on.** An entry
   that follows releases reports `4.8.5`, the build reads `4.8.5+2026-11-28.08-05.g5bfabd01`, and
   the two could not be ordered — so the entry said “Rebase & build” forever, however fresh the
@@ -42,7 +66,9 @@ arm64 phones.
 - Applies to linked entries with “only if newer” on; every form of the pin is understood, the
   older dotted ones and builds pinned to several upstreams included.
 
-## 1.7.5+004
+## 1.7.5+004 — 2026-11-29
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.7.5** (`versionCode` 2363), fork `versionCode` `23630004`.
 
@@ -53,7 +79,7 @@ picker change and was never released.
 **Download:** `shiroikuma-kakutoku_1.7.5+004_arm64-v8a.apk` — the signed release build for
 arm64 phones.
 
-### Linked apps that are hidden on the phone
+#### Linked apps that are hidden on the phone
 - **A linked local build that is hidden shows up again.** An app frozen by 白い熊 応用管理 is
   hidden, and Android leaves a hidden package out of every ordinary query. Its entry read “not
   installed”: no icon, no “ours ⇒ upstream” name, and an installed version that no longer
@@ -67,7 +93,7 @@ arm64 phones.
 - Known limit: in a background update check a hidden build's name and icon cannot be read (its
   version can); they refresh when the app is opened.
 
-### App language — the settled list
+#### App language — the settled list
 - **日本語 and English are pinned** as two pills above the list and never scroll away.
 - **The other languages sit in a framed box that scrolls**, opening with “System default” and
   then by name, one row per language, separated by hairlines.
@@ -77,19 +103,21 @@ arm64 phones.
 - **The current language is the one thick pill**, whether pinned or in the box, and the box
   opens scrolled to it. A Cancel pill closes the dialog.
 
-### Update health
+#### Update health
 - **The ⋮ menu of a row is in the theme**: full-width pill rows with an icon each — “ignore for
   a while” and “ignore for good”, in the colour for blocking and skipping. With “Use 白い熊 獲得
   UI” off it is upstream's menu as before.
 
-### Under the hood
+#### Under the hood
 - `lib/providers/sk_hidden_package.dart` holds the hidden-package lookup; `MainActivity.kt`
   answers `hiddenAppLabel` and `hiddenAppIcon` on the fork's channel.
 - Fourteen flag images (`assets/graphics/sk_flag_*.png`, Noto) are bundled.
 - `test/sk_ui_test.dart` checks that every listed language has its flag file, which pills are
   thick, and the installed flag of a hidden package.
 
-## 1.7.5+002
+## 1.7.5+002 — 2026-11-24
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.7.5** (`versionCode` 2363), fork `versionCode` `23630002`.
 
@@ -100,7 +128,58 @@ translation. Build `1.7.5+001` carried all but the language section and was neve
 **Download:** `shiroikuma-kakutoku_1.7.5+002_arm64-v8a.apk` — the signed release build for
 arm64 phones.
 
-### From upstream 1.7.5
+#### App language — the first section
+- **“App language” opens the 白い熊 獲得 UI page**: the first section and the first chip, a
+  globe in light blue. Its one row, “Language: …”, opens the list.
+- **The list is short**: System default, 日本語, English, then only the languages the app is
+  translated into by four fifths or more — Bosanski, Deutsch, Español, Français, Italiano,
+  Magyar, Nederlands, Português, Ελληνικά, Русский, 简体中文. The other translations stay in
+  the package, and a language chosen earlier that is no longer listed stays in force.
+- **The list has its own look**: plain rows with a ring, the name in its own language, the
+  country in dim gold and the tag in monospace at the right; only the current language sits in
+  a pill.
+- The language dropdown on the Settings screen and Android's own per-app language screen offer
+  the same short list. All three set one value.
+- An order of sections stored by an earlier build gets the new section first; once dragged, it
+  stays where it was put.
+
+#### Section icons in seven colours
+- **Every section heading and its chip carry the same icon in the same colour**, and the colour
+  says what kind of thing the section is: yellow for the base and its settings, green for
+  controls, light blue for words, heavy blue for the frame and its boxes, orange where the app
+  reaches out, red for resets, rose for what flashes by.
+- **The seven colours are settable**, under This page → “Section icons of this page”.
+- **The default order alternates the colours** — no two neighbouring sections share one. An
+  order you dragged is left alone.
+- The chip's icon is sized by its label, as the heading's already was.
+
+#### Icons
+- **Four icon colours changed their defaults**, away from shades that were hard to tell apart:
+  installs and updates are heavy green `#00A550`, writing and editing heavy blue `#0066FF`,
+  what is about an app or a person light blue `#00B0FF`, blocking and skipping rose `#FF3D7F`.
+  A colour you set yourself is kept.
+- **Every switch row of the Settings screen has an icon**, coloured by what the row does and
+  sized by its label — 37 rows that had none.
+
+#### Japanese, in full
+- **The whole fork layer is translated.** The UI page, the Export / Import panel, every colour
+  role, section and foundation colour — about 290 strings that were English text in the code —
+  are translation keys now, with Japanese for each.
+- The fork's older strings (linked apps, commit tracking, “Set as updated”, the rebuild note)
+  have their Japanese too, and so have 17 strings that upstream's own Japanese file leaves in
+  English.
+- What stays English: the replies and names of the automation contract, which sister apps read.
+
+#### Under the hood
+- `tool/sk_translations.py <tag>` rebuilds every locale from upstream's file of that tag and
+  writes `lib/sk_strings.dart`; the fork's strings live in `tool/sk_strings/en.json` and
+  `ja.json`. Other locales carry the fork's strings in English.
+- `test/sk_ui_test.dart` checks the section colours, the language list against its measure,
+  and that Japanese has every key.
+
+### Upstream Obtainium 1.7.5
+
+#### From upstream 1.7.5
 - An optional **refresh button** instead of pull-to-refresh; it becomes a stop button while a
   check runs.
 - A setting to **check system-disabled apps** for updates.
@@ -117,63 +196,16 @@ arm64 phones.
   before they are renamed.
 - Flutter 3.50.1, Gradle 9.5.0, Android Gradle Plugin 9.3.1, Kotlin 2.4.20.
 
-### App language — the first section
-- **“App language” opens the 白い熊 獲得 UI page**: the first section and the first chip, a
-  globe in light blue. Its one row, “Language: …”, opens the list.
-- **The list is short**: System default, 日本語, English, then only the languages the app is
-  translated into by four fifths or more — Bosanski, Deutsch, Español, Français, Italiano,
-  Magyar, Nederlands, Português, Ελληνικά, Русский, 简体中文. The other translations stay in
-  the package, and a language chosen earlier that is no longer listed stays in force.
-- **The list has its own look**: plain rows with a ring, the name in its own language, the
-  country in dim gold and the tag in monospace at the right; only the current language sits in
-  a pill.
-- The language dropdown on the Settings screen and Android's own per-app language screen offer
-  the same short list. All three set one value.
-- An order of sections stored by an earlier build gets the new section first; once dragged, it
-  stays where it was put.
+## 1.7.4+001 — 2026-11-23
 
-### Section icons in seven colours
-- **Every section heading and its chip carry the same icon in the same colour**, and the colour
-  says what kind of thing the section is: yellow for the base and its settings, green for
-  controls, light blue for words, heavy blue for the frame and its boxes, orange where the app
-  reaches out, red for resets, rose for what flashes by.
-- **The seven colours are settable**, under This page → “Section icons of this page”.
-- **The default order alternates the colours** — no two neighbouring sections share one. An
-  order you dragged is left alone.
-- The chip's icon is sized by its label, as the heading's already was.
-
-### Icons
-- **Four icon colours changed their defaults**, away from shades that were hard to tell apart:
-  installs and updates are heavy green `#00A550`, writing and editing heavy blue `#0066FF`,
-  what is about an app or a person light blue `#00B0FF`, blocking and skipping rose `#FF3D7F`.
-  A colour you set yourself is kept.
-- **Every switch row of the Settings screen has an icon**, coloured by what the row does and
-  sized by its label — 37 rows that had none.
-
-### Japanese, in full
-- **The whole fork layer is translated.** The UI page, the Export / Import panel, every colour
-  role, section and foundation colour — about 290 strings that were English text in the code —
-  are translation keys now, with Japanese for each.
-- The fork's older strings (linked apps, commit tracking, “Set as updated”, the rebuild note)
-  have their Japanese too, and so have 17 strings that upstream's own Japanese file leaves in
-  English.
-- What stays English: the replies and names of the automation contract, which sister apps read.
-
-### Under the hood
-- `tool/sk_translations.py <tag>` rebuilds every locale from upstream's file of that tag and
-  writes `lib/sk_strings.dart`; the fork's strings live in `tool/sk_strings/en.json` and
-  `ja.json`. Other locales carry the fork's strings in English.
-- `test/sk_ui_test.dart` checks the section colours, the language list against its measure,
-  and that Japanese has every key.
-
-## 1.7.4+001
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.7.4** (`versionCode` 2362), fork `versionCode` `23620001`.
 
 Two things at once: the black-yellow theme applied in full, and the jump from 1.6.17 to 1.7.4.
 Build `1.6.17+002` carried the theme alone and was never released; this is its first release.
 
-### The theme, in full
+#### The theme, in full
 - **Every colour is a role of its own.** About 170 roles in 22 sections
   (`lib/providers/sk_roles.dart`) replace the twelve colour slots: each kind of text, frame,
   ground, icon, divider and control state. The twelve old slots live on as the foundation colours
@@ -203,7 +235,7 @@ Build `1.6.17+002` carried the theme alone and was never released; this is its f
 - **The launch and window backgrounds are black**, so no white flash precedes the first frame.
 - **“Folder” is “directory”** in the UI page and the Export / Import panel.
 
-### How the theme reaches upstream's screens
+#### How the theme reaches upstream's screens
 - **The mixed way.** Upstream's screens keep reading `Theme.of(context)`; `lib/sk_theme.dart`
   builds the whole `ThemeData` — colour scheme and every component theme — from the roles. Fork
   screens read `SkPalette`, which rides on the theme as an extension.
@@ -213,7 +245,7 @@ Build `1.6.17+002` carried the theme alone and was never released; this is its f
 - **Tests**: `test/sk_ui_test.dart`, twenty tests over the role defaults, the theme, the dialogs
   and the real UI page.
 
-### Onto upstream 1.7.4 — one fork-layer commit
+#### Onto upstream 1.7.4 — one fork-layer commit
 - **`custom` is now a single commit on the `v1.7.4` tag.** A commit-by-commit replay conflicted
   in 29 files at the second of 49 commits, so the difference was resolved once and landed as one
   layer. The 49 earlier commits stay reachable under the tag `custom-1.6.17`.
@@ -239,13 +271,20 @@ Build `1.6.17+002` carried the theme alone and was never released; this is its f
 - **APKCombo is gone**, as upstream removed the source.
 - **The APK grows from 27 MB to 47 MB** with upstream's embedded Cronet.
 
-### Checks
+#### Checks
 - `flutter analyze`: no issues. `flutter test`: 507 pass, upstream's 372 new ones among them.
 - Merged without a textual conflict and only compile-checked together: the concurrent install
   queue beside upstream's bounded install waits and installer backends, and the export directory
   beside upstream's persisted read access.
 
-## 1.6.17+001
+### Upstream Obtainium 1.7.0–1.7.4
+
+Upstream’s notes are its GitHub releases: [1.7.0](https://github.com/ImranR98/Obtainium/releases/tag/v1.7.0), [1.7.1](https://github.com/ImranR98/Obtainium/releases/tag/v1.7.1), [1.7.2](https://github.com/ImranR98/Obtainium/releases/tag/v1.7.2), [1.7.3](https://github.com/ImranR98/Obtainium/releases/tag/v1.7.3), [1.7.4](https://github.com/ImranR98/Obtainium/releases/tag/v1.7.4). What this release took over from
+them, and how it was merged, is described above.
+
+## 1.6.17+001 — 2026-09-13
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.17** (`versionCode` 2356), fork `versionCode` `23560001`.
 
@@ -254,7 +293,7 @@ commits, 144 files, `source_provider.dart` cut from 1 897 lines to 370 — and `
 same-day follow-up that restores the track-only pseudo-version controls the restructuring had
 dropped from the app page. All forty-five fork commits replayed, with nine stops touching 28 files.
 
-### Translations: the rule again, not a hand merge
+#### Translations: the rule again, not a hand merge
 - **Twenty-six locales conflicted with the rebranding.** As before, the fork's translation change
   is one substitution — `Obtainium` → `白い熊 獲得` in values, keys untouched — and it was checked
   against every locale of the previous base before being trusted (31 of 32 reproduce byte-for-byte;
@@ -264,7 +303,7 @@ dropped from the app page. All forty-five fork commits replayed, with nine stops
   signing-certificate mismatches, Uptodown errors, `refresh`, `logsCleared`) and the fork's
   (linked-app notes, `rebuildToUpdate…`, `setAsUpdated…`, `trackCommits…`, `updateOnlyIfNewer`).
 
-### Relocations — the fork's provider hunks follow upstream's split
+#### Relocations — the fork's provider hunks follow upstream's split
 - **`enforceTrackOnlyFor()`**, the per-app track-only rule GitHub's commit following overrides,
   now lives on `AppSource` in `app_sources/app_source.dart`, next to the `enforceTrackOnly` flag it
   refines; `SourceProvider.getApp()` still consults it.
@@ -276,7 +315,7 @@ dropped from the app page. All forty-five fork commits replayed, with nine stops
   lives — so the fork's rules (build-variant suffixes, set-as-updated, commit identity, the
   linked-package "only if newer" gate) still govern every call site upstream routes through it.
 
-### Re-placed inside upstream's extracted helpers
+#### Re-placed inside upstream's extracted helpers
 - **Settings**: the 白い熊 獲得 UI row goes into `_buildLandingList()`; the wiki link and swatch
   label as before.
 - **Add app**: upstream's `_buildUrlRow()` loses its bare "+" again and the fork's labelled
@@ -303,7 +342,7 @@ dropped from the app page. All forty-five fork commits replayed, with nine stops
 - **`main.dart`**: the knob-driven theme keeps precedence and upstream's `isTV` argument is passed
   to `buildObtainiumTheme()` on the stock branch.
 
-### Two things the replay could not see, both caught by the analyzer
+#### Two things the replay could not see, both caught by the analyzer
 - **`trailing` / `trailingKey` restored on `GeneratedFormTextField`.** Upstream removed them as
   dead code; the fork's linked-app picker button is built on them (the trailing widget replaces
   the help icon, and a moved `trailingKey` re-initialises the field, which is how a picked value
@@ -314,7 +353,7 @@ dropped from the app page. All forty-five fork commits replayed, with nine stops
   which `MaterialApp` cannot take, and the UI page's widgets would have looked up a `Theme` that
   is not in the tree. Same import swap upstream made everywhere else.
 
-### Toolchain
+#### Toolchain
 - **Gradle 9.1 → 9.4.1, AGP 9.0.1 → 9.2.1, `android.builtInKotlin=true`** (the legacy Kotlin
   Gradle plugin is gone); `dynamic_system_colors` → `dynamic_color` + `material_ui`; the
   unmaintained `android_system_font` and `shizuku_apk_installer` plugins move to upstream's own
@@ -325,7 +364,9 @@ dropped from the app page. All forty-five fork commits replayed, with nine stops
   `SK_CHANNEL` restart handler merged beside them. The `automation/` package and the
   `StateExportReceiver` are untouched.
 
-### The rest of upstream's 1.6.16 and 1.6.17
+### Upstream Obtainium 1.6.16–1.6.17
+
+#### The rest of upstream's 1.6.16 and 1.6.17
 - **APK signing certificates are verified before installing** (#2922), with a distinct error for a
   hash you configured versus one that merely differs from the installed app.
 - **External-installer completion is detected from the installer's own result** (#3091), and every
@@ -354,7 +395,9 @@ dropped from the app page. All forty-five fork commits replayed, with nine stops
 - **Repo**: emulator end-to-end suites with a local runner, `CONTRIBUTING.md`, new issue
   templates; `bs`, `hu`, `ja`, `pl`, `ru`, `zh` translations updated.
 
-## 1.6.15+001
+## 1.6.15+001 — 2026-09-13
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.15** (`versionCode` 2354), fork `versionCode` `23540001`.
 
@@ -365,7 +408,7 @@ two more strings, and `tr.json`, where upstream rewrote the Turkish translation 
 the whole file conflicted at once — and the fourth was `README.md`, where upstream's "temporarily
 remove banner" landed inside the block the fork README replaces outright.
 
-### Rebranding is a rule, so it was re-run rather than re-typed
+#### Rebranding is a rule, so it was re-run rather than re-typed
 - **The fork's translation change is exactly one substitution** — `Obtainium` → `白い熊 獲得` in
   values only, keys untouched. Before trusting that description, it was checked: applying the
   substitution to every one of the previous base's 29 locales reproduces the fork's files
@@ -373,7 +416,7 @@ remove banner" landed inside the block the fork README replaces outright.
 - **So each conflicted file is upstream's new text with the rule applied**, not a hand merge of
   two versions of a 960-line file. Upstream's rewording is kept in full; only the brand is ours.
 
-### Eight files both sides touch, all merged textually, each read back
+#### Eight files both sides touch, all merged textually, each read back
 - **The WorkManager task is now cancelled when background checks are disabled** (#3272) and
   re-registered — with the `update` policy, not `keep` — when the interval changes; a
   settings-provider listener drives it. The whole mechanism sits directly beside the fork's
@@ -394,7 +437,9 @@ remove banner" landed inside the block the fork README replaces outright.
 - **TV clearance and focus** in `apps.dart` — 160 px at the bottom of the list on TV, and the add
   button no longer auto-focuses — landed around, not in, the fork's ordering and update code.
 
-### The rest of upstream's 1.6.15
+### Upstream Obtainium 1.6.15
+
+#### The rest of upstream's 1.6.15
 - **Root as an install method**, with the same "pretend to be Google Play" option Shizuku has.
 - **Search for RuStore and Huawei AppGallery.**
 - **The zip APK filter is exposed** for Direct APK Link and HTML sources (#3278).
@@ -408,7 +453,9 @@ Flutter pin to 3.47.4, restructures `source_provider.dart` into a `services/` la
 the version logic the fork's linked-version and commit-following code sits on — a port, not a
 rebase, and one for when upstream calls it stable.
 
-## 1.6.14+004
+## 1.6.14+004 — 2026-09-04
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.14** (`versionCode` 2353), fork `versionCode` `23530004`.
 
@@ -417,7 +464,7 @@ something a caller may be asked for rather than the thing that lets it in, and a
 door is added through which this app can be backed up **with its data** and have it put back on a
 wiped phone.
 
-### The gate: a switch that ships ON, and a token that is OFF
+#### The gate: a switch that ships ON, and a token that is OFF
 - **`automation_enabled` now defaults to true and a new `automation_require_token` defaults to
   false.** v1 shipped closed: the switch was off and a caller also had to present a 48-character
   secret pasted from this app's settings into the caller's. That is the wrong shape for what this
@@ -438,7 +485,7 @@ wiped phone.
   will do nothing. The token is generated on first read, which is now the moment it is first
   wanted rather than the moment the page opens.
 
-### A data door: a provider, a verified caller, and a file descriptor
+#### A data door: a provider, a verified caller, and a file descriptor
 - **A new `ContentProvider` at `shiroikuma.kakutoku.automation`** answers `describe`, `export`,
   `import` and `cancel`, in the same `OK:` / `ERROR:` grammar the broadcast contract already used.
   It exists because **a broadcast cannot tell you who sent it** — which is precisely what the
@@ -470,7 +517,7 @@ wiped phone.
   An app without those entries is simply not offered for data backup, so implementing nothing
   claims nothing.
 
-### The gate is split across the two languages, deliberately
+#### The gate is split across the two languages, deliberately
 - **Dart stays authoritative.** `SkAutomation` owns the keys, the settings rows write them, and the
   broadcast path is judged there, next to the export it is about to run.
 - **`SkAutomationGate.kt` mirrors it natively** for the provider, reading the *same*
@@ -482,7 +529,7 @@ wiped phone.
 - The service boots Dart headlessly on **its own channel and entrypoint** rather than sharing the
   broadcast receiver's, so the path already proven on this phone is not disturbed to make room.
 
-### Three defects found while shipping it
+#### Three defects found while shipping it
 - **The data service now calls `startForeground` before any early return.** Once
   `startForegroundService` has been invoked the platform requires the promotion whatever the
   service then decides, so returning early on a stale job id **killed the process** with
@@ -502,7 +549,7 @@ wiped phone.
   the hand-driven Export / Import panel**, which restarts the app immediately after an import; the
   flush sits in the shared applier, so both paths are covered.
 
-### Packaging
+#### Packaging
 - `<queries>` names **both** sister-app callers. Without it a reply broadcast's `setPackage` fails
   silently on Android 11+ — the export runs, writes correctly, and is never heard of — and the
   caller check cannot read a signing certificate it cannot see, refusing a legitimate call as
@@ -510,7 +557,9 @@ wiped phone.
   the fault was latent rather than live; the declaration now rests on nothing.
 - Fork `versionCode` `23530004`, `versionName` `1.6.14+004`.
 
-## 1.6.14+001
+## 1.6.14+001 — 2026-08-29
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.14** (`versionCode` 2353), fork `versionCode` `23530001`.
 
@@ -525,7 +574,7 @@ The interesting work was in the five files upstream and the fork both touch. All
 textually — which is exactly when a rebase is worth distrusting, so each was read back to check it
 still means what it says.
 
-### A fix that a clean merge nearly rendered inert
+#### A fix that a clean merge nearly rendered inert
 - **Upstream spaces out background retries for failing apps** (#3187): a check that fails still has
   its `lastUpdateCheck` advanced, so the 15-minute background task stops hammering it and the app
   becomes due again after a full update interval instead.
@@ -537,7 +586,7 @@ still means what it says.
   it merged anywhere else the list would have been declared, saved, and always empty — a fix that
   compiles, analyses clean, and does nothing.
 
-### The install queue gained a way out of a lost result
+#### The install queue gained a way out of a lost result
 - **Foreground stock-installer installs now race the intent result against package polling**
   (#3255), first conclusive outcome winning, with a ten-minute overall cap. An install result lost
   because the activity was recreated while the user was at a system prompt no longer stalls
@@ -546,7 +595,7 @@ still means what it says.
   queue keeps installs one-at-a-time, and the race keeps a silent one from holding the queue shut.
   Backgrounded and unconfirmed still waits, since the user may simply be reading the prompt.
 
-### GitHub: a rejected token stops being fatal — on the fork's paths too
+#### GitHub: a rejected token stops being fatal — on the fork's paths too
 - **Upstream surfaces the real rejection message and retries without the token** (#3211) when
   GitHub answers 401/403 with "bad credentials" or "not accessible by personal access token". A PAT
   that is not authorised for a repository must not block updates of a public one.
@@ -558,14 +607,16 @@ still means what it says.
 - **They now run through `_sourceRequestWithAuthFallback` as well**, which is the only change made
   here beyond replaying the fork.
 
-### Third-party F-Droid repositories read the modern index
+#### Third-party F-Droid repositories read the modern index
 - **`index-v2.json` is supported**, with `index.xml` kept as the fallback rather than combined with
   it — a combine-both attempt was tried upstream and reverted.
 - **Non-stable releases are excluded from repo selection** via the suggested-version-code toggle,
   and **App IDs pre-fill from an `appid` query parameter**, so adding from a repo search result no
   longer leaves the ID blank.
 
-### The rest of upstream's 1.6.14
+### Upstream Obtainium 1.6.14
+
+#### The rest of upstream's 1.6.14
 - **A per-app minimum update age slider**, with "use global default" and "no delay" positions, as a
   new form item. It survived the fork's card treatment: `isFieldRow` picked up the slider, and a
   field row draws its own outline instead of being wrapped in a `ConnectedCard`.
@@ -578,13 +629,15 @@ still means what it says.
   reading APK filename timestamps as versions when its API fails (#3247).
 - **Forgejo supports private overridden hosts** (#3198).
 
-## 1.6.13+002
+## 1.6.13+002 — 2026-08-26
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.13** (`versionCode` 2352), fork `versionCode` `23520002`.
 
 One fix, to a SourceForge layout that quietly defeated the automatic ABI filter.
 
-### A flat SourceForge project handed the phone the wrong architecture
+#### A flat SourceForge project handed the phone the wrong architecture
 - **The driver reads a release's version from the path**, assuming the project is laid out as
   `files/<version>/<file>.apk`. It strips the trailing `/download`, then strips the file name —
   but only when a directory is left underneath it.
@@ -609,7 +662,9 @@ One fix, to a SourceForge layout that quietly defeated the automatic ABI filter.
   can do safely. A `versionExtractionRegEx` of `([\d.]+-\d+)$` on match group `1` shortens it to
   `32.0.50-35` for anyone who wants that.
 
-## 1.6.13+001
+## 1.6.13+001 — 2026-08-26
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.13** (`versionCode` 2352), fork `versionCode` `23520001`.
 
@@ -619,7 +674,7 @@ upstream's theme colour and `tryParseLocale` — and no fork behaviour needed re
 worth reading here is upstream's side: every one of 1.6.13's five new features lands in a file the
 fork patches, and all five merged clean.
 
-### Upstream's new settings arrived beside the fork's own
+#### Upstream's new settings arrived beside the fork's own
 - **Minimum age for updates**, global and per-app (`minimumUpdateAgeDays`), holds a release back
   until it has been out N days — a supply-chain delay against a compromised build. It defaults to
   off; once set, the fork's automation simply never sees the suppressed update, which is the
@@ -632,14 +687,14 @@ fork patches, and all five merged clean.
 - All four tiles landed in upstream's re-nested settings tree without displacing the 白い熊 獲得
   UI row.
 
-### Downloads: an opt-in that lets a source fall back to HTTP
+#### Downloads: an opt-in that lets a source fall back to HTTP
 - **`AppSource` gained `allowInsecureRedirects`**, threaded through to the downloader. Vivo App
   Store redirects its download URLs from HTTPS down to HTTP, and the redirect was being refused —
   the source now opts in and its downloads work.
 - **Zipped APKs served over a direct link** are supported, with the container's file extension
   preserved on download rather than assumed to be `.apk`.
 
-### A confirmation dialog that had been answering "no" all along
+#### A confirmation dialog that had been answering "no" all along
 - **`showContinueCancelDialog` always returned `false`.** Its `singleNullReturnButton` wiring made
   the modal answer `null` on confirm, which the helper read as a cancel — quietly breaking log
   deletion, categorisation and the release-date confirmation. Upstream dropped both the wiring and
@@ -648,12 +703,19 @@ fork patches, and all five merged clean.
   `ui_widgets.dart` — the rebuild-to-update dialog and the whole-row `ToggleTile` disable — sit
   below the changed hunk, so the fix carried through untouched.
 
-### Logging catches what the framework throws
+#### Logging catches what the framework throws
 - **`FlutterError.onError` now feeds the in-app log store**, alongside the existing
   `PlatformDispatcher.onError` hook. Exceptions thrown inside UI handlers go to the former, so
   until now they never reached the log at all.
 
-## 1.6.12+001
+### Upstream Obtainium 1.6.13
+
+Upstream’s notes are its GitHub releases: [1.6.13](https://github.com/ImranR98/Obtainium/releases/tag/v1.6.13). What this release took over from
+them, and how it was merged, is described above.
+
+## 1.6.12+001 — 2026-08-24
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.12** (`versionCode` 2351), fork `versionCode` `23510001`.
 
@@ -663,7 +725,7 @@ replayed mechanically — four places needed real reconciliation, and one depend
 ported. Upstream's own notes for 1.6.12 (a Samsung Galaxy Store source, AppGallery fetched over its
 API, the RuStore 419 fix, opt-in certificate pinning) live in their release history.
 
-### The RTL arrow fix asks the fork what counts as an update
+#### The RTL arrow fix asks the fork what counts as an update
 - **Upstream added `isVersionUpdate()` and a direction override to go with it.** Under an RTL locale
   the `old → new` transition was being bidi-mirrored, so an update read as a downgrade; 1.6.12
   forces LTR on that line whenever an app has one.
@@ -674,28 +736,28 @@ API, the RuStore 419 fix, opt-in certificate pinning) live in their release hist
   applies to agree on every entry. The fork's wrappable three-line version sits inside upstream's
   new `Directionality`, so long git-versioned strings still fold instead of truncating.
 
-### App detail page keeps its own frame over upstream's structure
+#### App detail page keeps its own frame over upstream's structure
 - **Upstream reorganised the page's slivers**; the fork's `Stack`, its always-scrollable physics
   (without which a page short enough to fit never hands the pull to the refresh indicator) and the
   running line under the status bar replayed onto the new arrangement.
 - **Section spacings now use upstream's `AppSpacings.sectionGap`** rather than the literal `20` the
   fork's older commits were written against. Same gap, one definition.
 
-### Settings, and the logging refactor underneath it
+#### Settings, and the logging refactor underneath it
 - **`LogsProvider` is gone upstream**, replaced by `core/logging/AppLogger` with a log database of
   its own. No fork code logged through it, so the refactor carried through untouched apart from a
   dropped import.
 - **The 白い熊 獲得 UI row was re-inserted into upstream's re-nested settings tree**, keeping its
   brush icon and its own full page.
 
-### Translations merged key by key
+#### Translations merged key by key
 - **Upstream re-indented every locale file from two spaces to four** — 926 changed lines in
   `en.json` alone, of which ten are actual new keys.
 - **The fork's renames were replayed against the merge base rather than as a patch**, so upstream's
   formatting and its new keys land intact while every 白い熊 獲得 value survives. `en.json` now
   differs from upstream by exactly the sixteen rebranded strings.
 
-### Toolchain: Flutter 3.47.1, and a file picker that changed shape
+#### Toolchain: Flutter 3.47.1, and a file picker that changed shape
 - **1.6.12 cannot be built on Flutter 3.44.x.** It requires `intl ^0.20.3`, and every 3.44 release
   pins `flutter_localizations` to `intl 0.20.2`, so the pinned SDK moved to **3.47.1** — upstream's
   own `.flutter` commit.
@@ -703,7 +765,14 @@ API, the RuStore 419 fix, opt-in certificate pinning) live in their release hist
   answers a plain list. Both fork call sites — category import and font import — use the new
   single-file `pickFile()` instead.
 
-## 1.6.11+003
+### Upstream Obtainium 1.6.12
+
+Upstream’s notes are its GitHub releases: [1.6.12](https://github.com/ImranR98/Obtainium/releases/tag/v1.6.12). What this release took over from
+them, and how it was merged, is described above.
+
+## 1.6.11+003 — 2026-08-17
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.11** (`versionCode` 2350), fork `versionCode` `23500003`.
 
@@ -711,7 +780,7 @@ Two fixes to how the GitHub source resolves a repo whose release listing comes b
 case that had a linked entry reporting an update no rebase could ever satisfy. Build `+002` carried
 the second of them on its own.
 
-### An empty release listing is a claim to verify, not a fact
+#### An empty release listing is a claim to verify, not a fact
 - **GitHub sometimes serves `[]` for a repo that plainly has releases.** For
   `premnirmal/StockTicker` the listing answers empty on every page — authenticated or not — while
   its own `Link` header advertises 33 pages, and `releases/latest` returns `4.1.004` with its assets
@@ -726,7 +795,7 @@ the second of them on its own.
   `/tags` URL, which has no `latest` of its own. Any failure leaves the tag fallback to run exactly
   as before, which stays the right answer for a repo that really has published nothing.
 
-### Dateless releases order by name instead of arbitrarily
+#### Dateless releases order by name instead of arbitrarily
 - **The tag list the source falls back to carries no dates**, and the date comparator answered
   "later" for every dateless pair: `compare(a, b)` and `compare(b, a)` both said so, which is not an
   ordering at all. Dart's quicksort then handed back an arbitrary permutation, and "latest" came out
@@ -735,7 +804,9 @@ the second of them on its own.
   release still outranks a dateless one: a release that does not say when it was cut must never take
   "latest" from one that does.
 
-## 1.6.11+001
+## 1.6.11+001 — 2026-08-08
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.11** (`versionCode` 2350), fork `versionCode` `23500001`.
 
@@ -744,7 +815,7 @@ refactor, a settings-page rewrite, and an install pipeline of its own — and in
 arrived at the same problems the fork had already solved by hand. Those places were reconciled
 rather than re-patched, so the fork layer is now smaller than it was on 1.6.10.
 
-### Update detection runs through upstream's own choke point
+#### Update detection runs through upstream's own choke point
 - **Upstream centralised the question the fork had been answering in eight places.** 1.6.11
   introduces `isAppUpdateable`, one function deciding whether an app counts as having an update,
   where 1.6.10 asked that inline at every call site — each of which the fork had patched to call
@@ -762,7 +833,7 @@ rather than re-patched, so the fork layer is now smaller than it was on 1.6.10.
   raises a notification when that setting is on. Linked entries are unaffected: they still answer
   to `skIsOutdated` alone.
 
-### Upstream's install pipeline replaces the fork's
+#### Upstream's install pipeline replaces the fork's
 - **Both had built the same thing.** Upstream 1.6.11 begins installing each app the moment its
   download finishes, serialising the installs behind a chain — which is what the fork's install
   queue did. Upstream's is now the one that runs, and the fork's `_obtainApp` machinery is gone.
@@ -775,7 +846,7 @@ rather than re-patched, so the fork layer is now smaller than it was on 1.6.10.
   double-claim guard also stays: a second tap, or a bulk run started while a per-app one is going,
   still cannot download or install the same app twice.
 
-### Settings moved into sub-pages
+#### Settings moved into sub-pages
 - **Upstream split one long settings page into navigable sub-pages.** The **白い熊 獲得 UI**
   theming page is a row there now, wearing a brush icon since upstream's own *Appearance* page took
   the palette. Long-pressing the settings icon on the main screen still opens it directly.
@@ -783,7 +854,7 @@ rather than re-patched, so the fork layer is now smaller than it was on 1.6.10.
   exists; the **Help** link now lives in upstream's about section and still points at this repo.
 - The remove-button colour settings moved into the new tile list, unchanged.
 
-### What upstream 1.6.11 brings
+#### What upstream 1.6.11 brings
 - Installs begin as each download completes during batch updates; parallel downloads default on.
 - A new **`obtainium://refresh`** deep link triggers an update check.
 - Background update checks are separated from silent installs: the interval gates checks, the
@@ -798,11 +869,18 @@ rather than re-patched, so the fork layer is now smaller than it was on 1.6.10.
   token shadowing the global one.
 - `compileSdk` 37; `permission_handler` 13, `fluttertoast` 10 and `workmanager` 0.10.7.
 
-## 1.6.10+036
+### Upstream Obtainium 1.6.11
+
+Upstream’s notes are its GitHub releases: [1.6.11](https://github.com/ImranR98/Obtainium/releases/tag/v1.6.11). What this release took over from
+them, and how it was merged, is described above.
+
+## 1.6.10+036 — 2026-08-07
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23490036`.
 
-### A disabled action button no longer reads as an update (fix)
+#### A disabled action button no longer reads as an update (fix)
 - **A dead button looked exactly like a live one.** The fork's filled-button theme pinned
   foreground, border and fill with `WidgetStatePropertyAll` — one value for every widget state,
   `disabled` included — which overrode Material's own dimming without putting anything in its place.
@@ -818,11 +896,13 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
 - **Every filled button in the app is covered** — dialog actions, the install/update banner, the
   per-app download button — so a disabled action now reads as disabled wherever it appears.
 
-## 1.6.10+035
+## 1.6.10+035 — 2026-08-06
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23490035`.
 
-### A build-variant suffix no longer reads as an update (fix)
+#### A build-variant suffix no longer reads as an update (fix)
 - **An upstream that tags its variant left a linked entry outdated forever.** Episteme cuts every
   Android release as `v<X.Y.Z>-oss`. Our own build strips that, so the two versions tie on every
   numeric part and differ only in the tail — and the comparator, unable to parse `-oss`, declined to
@@ -839,11 +919,13 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
 - **Commit-pinned builds are untouched.** They are settled by commit identity before the comparator
   is consulted at all, and their tails would not qualify as variant labels regardless.
 
-## 1.6.10+034
+## 1.6.10+034 — 2026-08-06
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23490034`.
 
-### The upstream version of a followed commit can come from a file in the repo (new)
+#### The upstream version of a followed commit can come from a file in the repo (new)
 - **A release tag is the wrong source for projects that do not tag their version.** Commit tracking
   prefixed its version with the repo's newest release tag, which only works where that tag *is* the
   version. Jami keeps `versionName = "20260731-01"` in its `build.gradle.kts` and tags nothing but
@@ -863,11 +945,13 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
   twenty — every one of them an update no rebase could satisfy. The `git-versioning` skill now
   specifies UTC on the other side.
 
-## 1.6.10+033
+## 1.6.10+033 — 2026-08-03
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23490033`.
 
-### Set as updated (new)
+#### Set as updated (new)
 - **A push not worth a rebuild can now be waved through.** A commit-followed source moves on every
   push, and most of those pushes are not worth rebasing and rebuilding the fork for — yet the
   download arrow stayed up until one happened. **`Set as updated`** records the upstream version the
@@ -894,11 +978,13 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
   row. Entries without the new button keep the single row exactly as before, and the row does not
   reshuffle mid-refresh: while a check or a download runs the button is disabled, not removed.
 
-## 1.6.10+032
+## 1.6.10+032 — 2026-08-02
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23490032`.
 
-### Name each entry yourself
+#### Name each entry yourself
 - **The `Title` setting is now the whole title of an entry**, not one half of a composed one.
   Upstream's *App name* override only ever replaced the source's name, so a linked entry still read
   `<your build> ⇒ <source>` and two entries tracking **sibling repos of the same project** — a
@@ -913,7 +999,7 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
 - The field is labelled **Title** (it was *App name*), in the Edit page and in *Filter apps* alike —
   that filter matches the displayed title.
 
-### A linked entry's update points at the rebuild it needs
+#### A linked entry's update points at the rebuild it needs
 - **The update button is back for linked entries**, wearing the **same filled download arrow** every
   other app with an update carries. It had been hidden because a linked entry's installed version is
   owned by the package it is compared against, so "mark updated" was undone by the very next save.
@@ -924,11 +1010,13 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
   opening the same dialog, in place of a *Mark updated* that would have been undone anyway. It stays
   disabled while the entry is up to date, and swipe-to-update still leaves linked entries alone.
 
-## 1.6.10+028
+## 1.6.10+028 — 2026-08-02
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23490028`.
 
-### Refreshing one source
+#### Refreshing one source
 - **A `Refresh from upstream` pill** sits in every app page's bottom bar, next to the primary
   button. It re-checks that one source, so a single entry can be brought up to date without sweeping
   everything you track, and greys out while a check or a download for that app is already running.
@@ -941,7 +1029,7 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
 - The icon row scrolls sideways if it runs out of room, so the pill and the primary button keep
   their full width on a narrow screen.
 
-### Comparing against your own build
+#### Comparing against your own build
 - **A linked entry takes its icon and label from the build it is linked to**, in preference to the
   tracked package's own — an upstream that happens to be installed on the same phone no longer lends
   the entry its icon. The on-disk icon cache refreshes whenever a link supplies the icon, so a
@@ -954,7 +1042,7 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
   at the same left edge, instead of `(A → B)` where the leading parenthesis offset the first one by
   half a character.
 
-### Following commits
+#### Following commits
 - **A followed commit carries the upstream version it sits on** — `0.2.79.2026-08-02.gbc343f35`
   rather than a bare `2026-08-02.gbc343f35` — so both sides of the comparison read alike. The
   version comes from the repo's latest release tag with a leading `v` dropped, falling back to its
@@ -969,17 +1057,19 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
   They used to stay live and mutually exclusive, so switching one back on silently turned commit
   following off again. A disabled toggle row now greys its whole row, not just the thumb.
 
-### List ordering
+#### List ordering
 - **Our own builds lead every block.** The ordering pass partitions them out first, and every split
   that follows preserves the order it is handed, so 白い熊 entries head the updates-available,
   installed and not-installed runs alike — each still alphabetical within, and the same inside
   category and source groups.
 
-## 1.6.10+022
+## 1.6.10+022 — 2026-08-02
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23490022`.
 
-### Update several apps at once (new)
+#### Update several apps at once (new)
 - **The per-app download button no longer goes dead when another app is downloading.** Stock gates
   it — and swipe-to-update, and the detail page's install button — on a *global* "is any download
   running", so the first tap disabled every other app on the screen. Each button now looks only at
@@ -1001,7 +1091,7 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
 - Apps waiting for a download slot or for the install lock read **`Queued`** in the list and on the
   detail page, with an empty progress track — distinct from both downloading and installing.
 
-### The app-removal dialog
+#### The app-removal dialog
 - The confirm button is now **`Remove`**, not `Continue` — it says what it does.
 - It sits at the **far left**, with Cancel at the far right, so the destructive action is nowhere
   near where a reflex tap lands.
@@ -1012,18 +1102,20 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
   border together, and *Remove button text colour*), through the same picker the theme colour uses.
   The picker no longer writes the setting when it is merely opened and dismissed.
 
-### The action banner is gone by default
+#### The action banner is gone by default
 - The **Install/update apps** header row and its **Update** pill no longer appear unless you ask
   for them: *Action banner* now defaults to **None**, and upstream's legacy
   `showActionBannerForUpdateOnly` preference is no longer consulted, so the default holds on
   existing installs too. The dropdown still turns it back on. Nothing is lost — the per-app buttons
   and the selection menu's *Install/update selected apps* cover the same ground.
 
-## 1.6.10+019
+## 1.6.10+019 — 2026-08-01
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23490019`.
 
-### Compare a tracked app against our own installed build (new)
+#### Compare a tracked app against our own installed build (new)
 - **Three per-app options, right under Track-only**: *Compare against installed app*, *Strip from
   the installed version (RegEx)* (default `\+\d+$`, our build counter), and *Only report genuinely
   higher versions*. They ride in the app's additional settings, so an existing entry gains them
@@ -1055,7 +1147,7 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
   track-only app — the last known base version stays put, and the detail page says which package it
   is waiting for.
 
-### GitHub — follow commits instead of releases (new)
+#### GitHub — follow commits instead of releases (new)
 - **A switch under *Include prereleases* and *Fallback to older releases***, with an optional
   **branch** field (blank = the repo's default branch). For an upstream we rebase onto and build
   ourselves, releases say nothing: the branch tip is the thing to watch.
@@ -1074,7 +1166,7 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
 - Commit following yields no APK, so it is **inherently track-only** — enforced through a new
   per-app source hook rather than a whole-source flag.
 
-### Versions read as versions
+#### Versions read as versions
 - **A leading `v` is spelling, not a version difference.** It is stripped from every version shown —
   list tile, detail page, app-info dialog, changelog dialog, update checklist, notifications — and
   normalised before comparison, so `1.6.10` and `v1.6.10` can never read as an update. This also
@@ -1087,7 +1179,7 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
   the big Install/Update button, the update badge, the Updates filter, the bulk actions and the
   background notifications all now ask the same single question.
 
-### Add & edit screens
+#### Add & edit screens
 - **The bare `+` is gone.** Adding an app is now a full-width button below the URL that states what
   it will do — **“Accept options below and Add this GitHub app”** — in bold black on accent yellow,
   the loudest thing on the page, dimmed rather than disguised while the form is incomplete, and
@@ -1100,18 +1192,20 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
   single-row form. Fields now paint their own fill in the same shape as their outline, and card runs
   round off wherever a field interrupts them.
 
-### Packaging
+#### Packaging
 - **The build counter is zero-padded to three digits** in the version name and the APK filename
   (`1.6.10+019`, never `+19`), so builds sort in build order in `~/tmp/`, in the phone's file
   manager and in the release list. `versionCode` keeps the plain integer, and `BUILD_NUMBER` in
   `fork.properties` stays an unpadded integer. Tags published before this point keep their old
   spelling — nothing is ever retagged.
 
-## 1.6.10+9
+## 1.6.10+9 — 2026-07-31
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23490009`.
 
-### 保存復元 — the export can now be stopped (new)
+#### 保存復元 — the export can now be stopped (new)
 - **`shiroikuma.kakutoku.action.CANCEL_EXPORT`** — a third action on the same exported receiver, so
   a running headless export can be stopped from outside. Extras: `token` (the same gate as every
   other request) and an optional `reply_id` (absent = the export you are running, unambiguous
@@ -1136,7 +1230,7 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
 - A 5 s acknowledgement watchdog keeps the fire-and-forget cancel from holding its broadcast open
   while the export is inside a long synchronous stretch.
 
-### 保存復元 — `LIST_CATEGORIES` states its own defaults
+#### 保存復元 — `LIST_CATEGORIES` states its own defaults
 - Every reply line is now **`id⇥label⇥parent⇥on|off`**, with the empty parent field the positional
   format requires. The fourth field is this app **stating** whether an item starts ticked in the
   backup picker instead of the picker assuming it.
@@ -1147,7 +1241,7 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
   automation picker open on the same answer; an absent `items` extra now resolves through that
   default set rather than "everything".
 
-### Shizuku — works with 白い熊 雫 without a compatibility stub
+#### Shizuku — works with 白い熊 雫 without a compatibility stub
 - **`af.shizuku.plus.permission.API_V23` is declared explicitly.** 白い熊 雫
   (`shiroikuma.shizuku`) defines that name and deliberately does *not* define
   `moe.shizuku.manager.permission.API_V23`, which stock Shizuku owns — declaring both would make the
@@ -1161,12 +1255,14 @@ Base: upstream Obtainium **1.6.10** (`versionCode` 2349), fork `versionCode` `23
   stock-Shizuku fallback: a `uses-permission` naming a permission no installed package defines is
   inert, so one build works against either server and costs nothing when only one is present.
 
-## 1.6.10+8
+## 1.6.10+8 — 2026-07-25
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.10** (`versionCode` 2349) — `custom` rebased onto the new upstream
 release tag, fork versioning moved to `1.6.10+…` (`versionCode` `23490008` here).
 
-### Export / Import — a real backup section (new)
+#### Export / Import — a real backup section (new)
 - New **Export / Import** section at the top of the 白い熊 獲得 UI page, in the sister-fork house
   style: an export-folder row that names the chosen folder and, below it, the timestamp of the
   **latest export found in it** (a loud red warning until a folder is set), and an
@@ -1184,7 +1280,7 @@ release tag, fork versioning moved to `1.6.10+…` (`versionCode` `23490008` her
   platform event channel and the second orphans the first), only the `id` column is requested, and
   each stage reports itself on screen so a stall is visible instead of an eternal "…".
 
-### 保存復元 — headless, token-gated state export (new)
+#### 保存復元 — headless, token-gated state export (new)
 - **One ZIP per backup, family-named.** Every backup this app writes — from the panel and from the
   automation path alike — is `shiroikuma-kakutoku_<yyyy-MM-dd_HH-mm-ss>.zip`, holding a
   `manifest.json` (format/version/app/appVersion/createdTs/categories) plus one `<category id>.json`
@@ -1220,11 +1316,18 @@ release tag, fork versioning moved to `1.6.10+…` (`versionCode` `23490008` her
   switch on asks for All-files access. Without the grant the export falls back to the configured
   SAF folder and the switch row says so in red.
 
-## 1.6.9+6
+### Upstream Obtainium 1.6.10
+
+Upstream’s notes are its GitHub releases: [1.6.10](https://github.com/ImranR98/Obtainium/releases/tag/v1.6.10). What this release took over from
+them, and how it was merged, is described above.
+
+## 1.6.9+6 — 2026-07-16
+
+### 白い熊 獲得
 
 Base: upstream Obtainium **1.6.9** (`versionCode` 2348). First public release of the fork.
 
-### Fork identity & packaging
+#### Fork identity & packaging
 - Repackaged as **`shiroikuma.kakutoku`**, label **白い熊 獲得**, installable side-by-side with
   Obtainium. Code namespace `dev.imranr.obtainium` and the Dart package `obtainium` are left
   unchanged (only the installed application id differs), to keep upstream rebases clean.
@@ -1239,13 +1342,13 @@ Base: upstream Obtainium **1.6.9** (`versionCode` 2348). First public release of
   (welcome/Help), and export-schema messages all say 白い熊 獲得; all 29 translation locales
   rebranded (values only — keys and formatting untouched).
 
-### Icon & branding
+#### Icon & branding
 - Black-yellow **traced Obtainium ribbon-arrow glyph** — yellow `#FFFF00` line-art on a black
   adaptive-icon background — as the launcher icon (adaptive vector + monochrome, legacy mipmaps at
   all densities, TV banner, in-app placeholder glyph, and the bundled master PNG/SVG).
 - Launcher glyph enlarged ~50% so it fills the icon.
 
-### 白い熊 獲得 UI — granular theming (new)
+#### 白い熊 獲得 UI — granular theming (new)
 - New **白い熊 獲得 UI** page reached from the top of Settings and by **long-pressing the main-screen
   Settings cog**. Sister-repo house style: big bold underlined section headings, subgroups
   underlined to text width, 40 dp indent per hierarchy level, tight single-line rows.
@@ -1268,7 +1371,7 @@ Base: upstream Obtainium **1.6.9** (`versionCode` 2348). First public release of
   borders/icons, covering app bars, cards, dialogs, inputs, switches, sliders, the FAB, search bar,
   and menus.
 
-### Main-screen refinements
+#### Main-screen refinements
 - **Action buttons** (Add FAB, Update, per-app download): black fill, yellow text/icon, yellow
   border — the new house default for the action-button colour knobs, with a one-time migration that
   flips an already-saved yellow-fill state.
@@ -1276,3 +1379,8 @@ Base: upstream Obtainium **1.6.9** (`versionCode` 2348). First public release of
 - **Whitespace removed**: compact app bar (replacing the tall `SliverAppBar.large`), removed the
   720 dp max-width body cap that left dead side margins, and trimmed card/search/banner side insets
   to a 2 px gutter so app cards run nearly edge-to-edge.
+
+### Upstream Obtainium 1.6.9
+
+Upstream’s notes are its GitHub releases: [1.6.9](https://github.com/ImranR98/Obtainium/releases/tag/v1.6.9). What this release took over from
+them, and how it was merged, is described above.
