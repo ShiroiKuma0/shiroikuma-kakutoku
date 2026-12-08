@@ -504,10 +504,7 @@ class _AppPageState extends State<AppPage> {
     title: title == null ? null : Text(title),
   );
 
-  Widget _getPrimaryButton(
-    BuildContext context,
-    AppInMemory? app,
-  ) {
+  Widget _getPrimaryButton(BuildContext context, AppInMemory? app) {
     final installed = app?.app.installedVersion;
     // Fork: only this app's own download blocks the button; other apps may be
     // downloading or installing at the same time.
@@ -900,19 +897,23 @@ class _AppPageState extends State<AppPage> {
             _detailNote(tr('xIsTrackOnly', args: [tr('app')])),
           if (linkedPackage != null)
             _detailNote(
-              linkedRawVersion != null
-                  ? tr(
+              linkedRawVersion == null
+                  ? tr('linkedAppNotInstalled', args: [linkedPackage])
+                  // The versions are spelled out only when the comparison
+                  // uses something other than "the build counter taken off".
+                  : !skStripIsUnusual(linkedRawVersion, app!.app)
+                  ? tr('linkedAppNote', args: [linkedPackage])
+                  : tr(
                       'linkedVersionNote',
                       args: [
                         linkedPackage,
                         skDisplayVersion(linkedRawVersion),
                         skDisplayVersionOrNull(
-                              skStripVersion(linkedRawVersion, app!.app),
+                              skStripVersion(linkedRawVersion, app.app),
                             ) ??
                             '',
                       ],
-                    )
-                  : tr('linkedAppNotInstalled', args: [linkedPackage]),
+                    ),
             ),
           if (setUpdatedAt != null)
             _detailNote(tr('setAsUpdatedNote', args: [setUpdatedAt])),
@@ -1339,9 +1340,7 @@ class _AppPageState extends State<AppPage> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Expanded(
-                      child: _getPrimaryButton(context, app),
-                    ),
+                    Expanded(child: _getPrimaryButton(context, app)),
                   ],
                 ),
               ],
@@ -1522,9 +1521,7 @@ class _AppPageState extends State<AppPage> {
                     top: 2,
                     left: 32,
                     right: 32,
-                    child: IgnorePointer(
-                      child: LinearProgressIndicator(),
-                    ),
+                    child: IgnorePointer(child: LinearProgressIndicator()),
                   ),
               ],
             ),

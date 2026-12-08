@@ -251,8 +251,9 @@ class GitLab extends AppSource {
         if (res.statusCode != 200) continue;
         final decoded = jsonDecode(res.body);
         if (decoded is! List || decoded.isEmpty) continue;
-        final tag = (decoded.first?[key] as String?)?.trim();
-        if (tag != null && tag.isNotEmpty) return skDisplayVersion(tag);
+        // A tag that is no version number is passed over, not shown.
+        final version = skVersionFromTag(decoded.first?[key] as String?);
+        if (version != null) return version;
       } catch (_) {}
     }
     return null;

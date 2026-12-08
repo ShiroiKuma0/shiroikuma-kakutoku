@@ -93,6 +93,40 @@ void main() {
     });
   });
 
+  group('skVersionFromTag', () {
+    test('a version tag is the version, without its v', () {
+      expect(skVersionFromTag('v0.2.79'), '0.2.79');
+      expect(skVersionFromTag(' 4.8.5 '), '4.8.5');
+      expect(skVersionFromTag('20260731-01'), '20260731-01');
+    });
+
+    test('a tag that is no version number gives no prefix', () {
+      expect(skVersionFromTag('ttn-vms-21-2-B4'), isNull);
+      expect(skVersionFromTag('mh-e-doc-8.5'), isNull);
+      expect(skVersionFromTag('vms'), isNull);
+      expect(skVersionFromTag(''), isNull);
+      expect(skVersionFromTag(null), isNull);
+    });
+  });
+
+  group('skStripIsUnusual', () {
+    const raw = '32.0.50+2026-12-02.08-49.g2bdf5612+007';
+
+    test('taking off the build counter is the usual case', () {
+      expect(skStripIsUnusual(raw, _app(null, '1')), isFalse);
+      expect(skStripIsUnusual('4.8.5', _app(null, '1')), isFalse);
+    });
+
+    test('a pattern of the entry that strips more, or nothing, is not', () {
+      final more = _app(null, '1')
+        ..additionalSettings[skLinkedStripKey] = r'\+.*$';
+      expect(skStripIsUnusual(raw, more), isTrue);
+      final nothing = _app(null, '1')
+        ..additionalSettings[skLinkedStripKey] = 'zzz';
+      expect(skStripIsUnusual(raw, nothing), isTrue);
+    });
+  });
+
   group('GitLab.skVersionFromFileText', () {
     const gradle = 'android {\n  versionName = "4.8.5"\n  versionCode = 73\n}';
 

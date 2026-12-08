@@ -58,6 +58,16 @@ String? skStripVersion(String? versionName, App app) {
   }
 }
 
+/// Whether the comparison uses something other than the linked build's version
+/// with our own build counter taken off — a strip pattern of the entry's own
+/// that removes more, or less. Only then is it worth spelling out what is
+/// compared; otherwise the installed version shown beside it says it all.
+bool skStripIsUnusual(String versionName, App app) {
+  final raw = versionName.trim();
+  return skStripVersion(raw, app) !=
+      raw.replaceAll(RegExp(skDefaultVersionStripRegEx), '').trim();
+}
+
 /// The installed package an entry takes its icon and label from: the linked
 /// local build whenever one is set and present, even if the tracked package
 /// itself is installed here too. Linking declares that the entry is really
@@ -197,6 +207,17 @@ String skDisplayVersion(String version) {
     return v.substring(1);
   }
   return v;
+}
+
+/// A tag name as the upstream version in front of a followed commit —
+/// "v0.2.79" -> "0.2.79" — or null when the tag does not start like a version
+/// number. A repo's newest-listed tag need not be a release at all: the Emacs
+/// mirror has no releases and lists "ttn-vms-21-2-B4" first, which made a
+/// followed commit read "ttn-vms-21-2-B4+2026-12-06.18-06.g2927c664". No
+/// prefix is better than a wrong one.
+String? skVersionFromTag(String? tag) {
+  final t = skDisplayVersion(tag ?? '');
+  return t.isNotEmpty && _isDigit(t[0]) ? t : null;
 }
 
 /// Version strings contain no spaces, so a long one ("6.3.0-alpha.2026-07-30

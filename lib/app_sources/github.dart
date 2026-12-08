@@ -1172,6 +1172,8 @@ class GitHub extends AppSource {
   /// best-effort: the prefix is a label, never the thing that decides whether
   /// a fork is current, so any failure here — rate limit included — simply
   /// leaves it off rather than failing an update check that already succeeded.
+  /// A tag that does not start like a version number is left off the same way
+  /// ([skVersionFromTag]).
   Future<String?> _fetchUpstreamVersionPrefix(
     String apiUrl,
     Map<String, dynamic> additionalSettings,
@@ -1183,7 +1185,7 @@ class GitHub extends AppSource {
       );
       if (res.statusCode == 200) {
         final decoded = jsonDecode(res.body);
-        return _versionFromTag(decoded?['tag_name'] as String?);
+        return skVersionFromTag(decoded?['tag_name'] as String?);
       }
       if (res.statusCode != 404) return null;
       final Response tagRes = await _sourceRequestWithAuthFallback(
@@ -1193,7 +1195,7 @@ class GitHub extends AppSource {
       if (tagRes.statusCode != 200) return null;
       final decoded = jsonDecode(tagRes.body);
       if (decoded is! List || decoded.isEmpty) return null;
-      return _versionFromTag(decoded.first?['name'] as String?);
+      return skVersionFromTag(decoded.first?['name'] as String?);
     } catch (e) {
       return null;
     }
