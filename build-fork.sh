@@ -48,12 +48,15 @@ APK="$HOME/tmp/shiroikuma-kakutoku_${VERSION_NAME}+${BUILD_NUMBER_PADDED}_arm64-
 
 OUT=build/app/outputs/flutter-apk/app-normal-release.apk
 # Only a release-signed APK leaves the build directory: no unsigned, no debug-signed one.
-CERT=$("$BUILD_TOOLS"/apksigner verify --print-certs "$OUT" 2>/dev/null |
-    sed -n 's/^Signer #1 certificate SHA-256 digest: //p;s/^V2 Signer: certificate SHA-256 digest: //p' |
-    head -1) || true
+# (Each tool's whole output is read first: a "| head -1" would break its pipe, and pipefail
+# would end the script without a word.)
+CERTS=$("$BUILD_TOOLS"/apksigner verify --print-certs "$OUT" 2>/dev/null) || CERTS=
+CERT=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p;s/^V2 Signer: certificate SHA-256 digest: //p' \
+    <<<"$CERTS" | sed -n 1p)
 [ "$CERT" = "$RELEASE_CERT" ] ||
     die "$OUT is not signed with the release key (got '${CERT:-no signature}') — check android/key.properties"
-BADGING=$("$BUILD_TOOLS"/aapt2 dump badging "$OUT" | head -1)
+BADGING=$("$BUILD_TOOLS"/aapt2 dump badging "$OUT")
+BADGING=${BADGING%%$'\n'*}
 case "$BADGING" in
     *"name='shiroikuma.kakutoku' versionCode='$VERSION_CODE' versionName='$VERSION_NAME+$BUILD_NUMBER_PADDED'"*) ;;
     *) die "unexpected badging: $BADGING" ;;
