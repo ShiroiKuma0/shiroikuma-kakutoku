@@ -15,7 +15,7 @@ trusted, and a tightened edge-to-edge main screen.
 
 Installs **side-by-side** with Obtainium (app id `shiroikuma.kakutoku`).
 
-**📥 Latest release: [`1.7.5+005`](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases)
+**📥 Latest release: [`1.7.5+008`](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases)
 
 </div>
 
@@ -53,7 +53,9 @@ git-versioned forks carry, so an up-to-date entry shows the same line twice — 
 means *your build is rebased onto that commit*. No version arithmetic, no false updates when
 a tag is re-cut; the sha decides. A fork rebased onto **several** upstreams pins one sha per
 upstream, and **every** sha in the version is read, so each upstream gets its own entry and each
-matches its own pin. Pick a branch to follow, and the release-only options grey themselves out
+matches its own pin. A repository with no releases gets no made-up prefix: a tag counts as the
+upstream version only when it looks like one, so the Emacs mirror’s `ttn-vms-21-2-B4` is passed
+over. Pick a branch to follow, and the release-only options grey themselves out
 while commits are followed rather than quietly undoing the setting. Where the project's version
 lives in a **file** rather than in a tag — Jami keeps `versionName = "20260731-01"` in its
 `build.gradle.kts` and tags only `android/release_502` — name that file and, if the default
@@ -209,7 +211,10 @@ git clone git@github.com:ShiroiKuma0/shiroikuma-kakutoku.git
 cd shiroikuma-kakutoku
 ./build-fork.sh    # signed release APK -> ~/tmp/shiroikuma-kakutoku_<version>_arm64-v8a.apk
 ```
-Versioning: `VERSION_NAME`/`VERSION_CODE` in `fork.properties` track upstream Obtainium;
-`BUILD_NUMBER` is the fork increment. Fork `versionName = "<VERSION_NAME>+<NNN>"` — the counter is
-zero-padded to three digits so builds and tags sort in build order — and
-`versionCode = VERSION_CODE * 10000 + BUILD_NUMBER` uses it unpadded.
+Signing needs a `keystore.properties` at the repository root (template
+`keystore.properties.example`). Versioning lives in `fork.properties`: `VERSION_NAME` is upstream
+Obtainium’s version, `BUILD_NUMBER` the fork’s counter on it — `versionName =
+"<VERSION_NAME>+<NNN>"`, zero-padded so builds and tags sort in build order, restarting at `+000`
+on a new upstream version — and `FORK_VERSION_CODE` a plain `versionCode`, one higher with every
+build. The script refuses to overwrite an earlier APK or to hand over one not signed with the
+release key.

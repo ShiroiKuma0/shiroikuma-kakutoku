@@ -5,9 +5,15 @@ first. Upstream keeps no changelog file — its own notes live in the GitHub rel
 this file is the whole changelog. Should upstream add a changelog file, it stays upstream’s and
 is never touched.
 
-## Unreleased
+## 1.7.5+008 — 2026-12-08
 
 ### 白い熊 獲得
+Base: upstream Obtainium **1.7.5**, fork `versionCode` `23630008`. Builds `+006` and `+007`
+were not released; their changes are part of this one.
+
+**Download:** `shiroikuma-kakutoku_1.7.5+008_arm64-v8a.apk` — the signed release build for
+arm64 phones.
+
 - **A tag that is no version number is never a version prefix.** An entry that follows commits
   took the first tag GitHub lists as the upstream version in front of the commit; the Emacs
   mirror has no releases and lists `ttn-vms-21-2-B4` first, so the latest version read
@@ -28,6 +34,12 @@ is never touched.
 - **Signing reads the gitignored `keystore.properties` at the repository root**, as in every
   白い熊 fork (template `keystore.properties.example`); upstream’s `android/key.properties` is only
   the fallback.
+- **The repository follows the shared fork rules:** the local skills and upstream’s agent skills
+  are gone (sync, commit and release are the same for every 白い熊 fork), the upstream remote
+  can no longer be pushed to, and upstream’s stale `dev` copy is deleted from this repository.
+
+### Upstream Obtainium 1.7.5
+Nothing new from upstream: the base is the same as in `1.7.5+005`.
 
 ## 1.7.5+005 — 2026-11-30
 
