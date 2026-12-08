@@ -7,7 +7,8 @@ installable side-by-side with upstream Obtainium.
 ## Branch & remote model (same as the sister forks)
 
 - `origin` = `git@github.com:ShiroiKuma0/shiroikuma-kakutoku.git` (ssh) — our fork.
-- `upstream` = `https://github.com/ImranR98/Obtainium.git` (https, fetch only).
+- `upstream` = `https://github.com/ImranR98/Obtainium.git` (https, fetch only — its push address
+  is `DISABLED`).
 - **`main`** tracks the latest upstream **release tag** (current base `v1.7.5`).
 - **`custom`** carries all our work, rebased onto `main` on each new upstream release. **All
   development happens on `custom`.**
@@ -15,16 +16,12 @@ installable side-by-side with upstream Obtainium.
   installed `applicationId` differs (`shiroikuma.kakutoku`, driven by `fork.properties` → `APP_ID`).
   Renaming would make every rebase a mass-conflict.
 
-## Skills (`.claude/skills/`)
+## Sync, commit, release
 
-- **`build-apk`** — build the signed release APK via `./build-fork.sh`, then deliver it
-  automatically via the global `/after-build` skill (adb push to `/sdcard/tmp/` if a phone is
-  connected, else scp to skhw) — **no transfer prompt**; never pause to ask how to transfer.
-- **`upstream-new-version`** — check upstream Obtainium for a newer release tag; **proceed-gated
-  new-features briefing table BEFORE any rebase**; advance `main`, rebase `custom`, reset
-  `BUILD_NUMBER`, build the new `+1`.
-- **`publish-version`** — publish the latest tested APK as a GitHub release of the fork. Pin `gh`
-  with `-R ShiroiKuma0/shiroikuma-kakutoku` (the `upstream` remote otherwise wins).
+Sync, commit and release are the global skills “up”, “c” and “p”, with this repository’s sheet
+`~/.claude/skills/up/repos/shiroikuma-kakutoku.md`; the rules are
+`~/.claude/skills/up/RULES.md`. There are no local skills. Every `gh` call names
+`--repo ShiroiKuma0/shiroikuma-kakutoku` (a bare `gh` resolves to upstream).
 
 ## Build, versioning, signing
 
@@ -36,33 +33,32 @@ installable side-by-side with upstream Obtainium.
   Upstream also pins Flutter as the `.flutter` submodule; we build with `~/flutter` instead
   (leave the submodule uninitialized).
 - **Build env:** `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ANDROID_HOME=/home/shiroikuma/android-sdk`.
-- **Build:** `./build-fork.sh` (release-signed, `normal` flavor, arm64-only; copies the APK to
-  `~/tmp/shiroikuma-kakutoku_<VERSION_NAME>+<NNN>_arm64-v8a.apk` and bumps `BUILD_NUMBER`).
-  Upstream's own `build.sh` is their release pipeline — never use or overwrite it.
+- **Build:** `./build-fork.sh < /dev/null` (release-signed, `normal` flavor, arm64-only; copies
+  the APK to `~/tmp/shiroikuma-kakutoku_<VERSION_NAME>+<NNN>_arm64-v8a.apk`, raises
+  `BUILD_NUMBER` and `FORK_VERSION_CODE`). It refuses to overwrite an existing APK and refuses
+  one not signed with the release key. Upstream's own `build.sh` is their release pipeline —
+  never use or overwrite it.
 - **Versioning** (`fork.properties` at repo root, read by `android/app/build.gradle.kts`):
-  `VERSION_NAME` / `VERSION_CODE` track upstream (pubspec `version: <name>+<code>`, e.g.
-  `1.6.9+2348`); `BUILD_NUMBER` is our increment (bumped every build, reset to 1 on each new
-  upstream version). Fork `versionName = "<VERSION_NAME>+<NNN>"` — the counter is **zero-padded
-  to three digits** in the name and the APK filename (`1.6.10+015`, never `+15`), so both sort in
-  build order; see the global **`after-build`** rule. `BUILD_NUMBER` itself stays a plain integer
-  in `fork.properties`, and `versionCode = VERSION_CODE * 10000 + BUILD_NUMBER` uses it unpadded
-  (Obtainium 2348 → `23480001`, …).
+  `VERSION_NAME` is upstream's version name (pubspec `version: <name>+<code>`), `BUILD_NUMBER`
+  the counter of the next build on it, `FORK_VERSION_CODE` the next build's `versionCode` — a
+  plain number, one higher with every build, never reset and not computed from upstream's code.
+  `versionName = "<VERSION_NAME>+<NNN>"`, the counter zero-padded to three digits. When
+  pubspec's version name changes, `build-fork.sh` takes it over and restarts the counter at `+000`.
   `pubspec.yaml`'s `version:` stays upstream's — never edit it for fork builds.
 - **Signing:** release signed from gitignored `android/key.properties` →
   `~/.android-keystores/shiroikuma-kakutoku.jks` (alias `kakutoku`). Password recorded in 白い熊's
   `android-keystores.org`; a `.jks` backup lives in the same crypto directory. If
   `android/key.properties` is absent, restore it from `android/key.properties_sample`.
 - **Delivery:** APK to `~/tmp`, then `/after-build` (adb push to `/sdcard/tmp/` or scp to skhw);
-  **the user installs from the on-device file manager** (never `adb install`).
+  **白い熊 installs it from the on-device file manager** (never `adb install`).
 
 ## Working rules (override harness defaults where noted)
 
 - **No `Co-Authored-By: Claude` / "Generated with Claude" trailer** in commits or PR bodies — end
   the message at the last line of the body. (Overrides the harness default; global rule in
   `~/.claude/CLAUDE.md`.)
-- **Never commit or push until the user says "Push".** Treat the working tree as scratch between
-  "Push" commands. "Push" = `git commit` + `git push origin custom` (and `main` after an upstream
-  sync). The user tests each build on-device first.
+- **Commit and push only through “c” or “p”**, when 白い熊 asks for them; 白い熊 tests each
+  build on the phone first.
 - **After every successful build, deliver the APK automatically via `/after-build`** — never ask
   how to transfer it, never pause.
 - **Commit subjects:** plain descriptive summary, no prefix.
@@ -168,3 +164,10 @@ commits like the GitHub one (same `trackCommits…` keys); both write a followed
 `skCommitVersion` as `<version>+<date>.<HH-MM>.g<sha>` in UTC; `skIsOutdated` compares a
 git-pinned linked build against a bare release by `skGitPinBase`. Tests in
 `test/sk_linked_version_test.dart`.
+Build `1.7.5+006` (versionCode `23630006`, unreleased): a followed commit takes a tag as its
+version prefix only when the tag starts like a version number (`skVersionFromTag`, GitHub and
+GitLab); the “Compared against” note is one line unless the entry’s strip pattern differs from
+taking off our counter (`skStripIsUnusual`).
+**Migrated to the global skills** (2026-12-08, build `1.7.5+007`, versionCode `23630007`): own
+plain `FORK_VERSION_CODE`, counter restart in `build-fork.sh`, the changelog is
+`CHANGELOG-shiroikuma.md`, no local skills.
