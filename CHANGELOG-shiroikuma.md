@@ -25,6 +25,9 @@ is never touched.
 - **The build guards its output:** it refuses to overwrite an existing APK, and refuses one
   that is not signed with the release key or carries an unexpected package, version name or code.
 - The fork’s changelog is now `CHANGELOG-shiroikuma.md`.
+- **Signing reads the gitignored `keystore.properties` at the repository root**, as in every
+  白い熊 fork (template `keystore.properties.example`); upstream’s `android/key.properties` is only
+  the fallback.
 
 ## 1.7.5+005 — 2026-11-30
 

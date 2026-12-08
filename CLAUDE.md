@@ -45,10 +45,10 @@ Sync, commit and release are the global skills “up”, “c” and “p”, wi
   `versionName = "<VERSION_NAME>+<NNN>"`, the counter zero-padded to three digits. When
   pubspec's version name changes, `build-fork.sh` takes it over and restarts the counter at `+000`.
   `pubspec.yaml`'s `version:` stays upstream's — never edit it for fork builds.
-- **Signing:** release signed from gitignored `android/key.properties` →
+- **Signing:** release signed from the gitignored `keystore.properties` at the repository root →
   `~/.android-keystores/shiroikuma-kakutoku.jks` (alias `kakutoku`). Password recorded in 白い熊's
   `android-keystores.org`; a `.jks` backup lives in the same crypto directory. If
-  `android/key.properties` is absent, restore it from `android/key.properties_sample`.
+  `keystore.properties` is absent, restore it from `keystore.properties.example`.
 - **Delivery:** APK to `~/tmp`, then `/after-build` (adb push to `/sdcard/tmp/` or scp to skhw);
   **白い熊 installs it from the on-device file manager** (never `adb install`).
 
@@ -118,7 +118,7 @@ Sync, commit and release are the global skills “up”, “c” and “p”, wi
   `main.dart` (self-tracking entry: on first run it adds Obtainium itself from `obtainiumUrl` —
   fork-sensitive), `main_fdroid.dart` (fdroid flavor entry).
 - `android/` — Gradle wrapper around the Flutter build; `app/build.gradle.kts` carries our fork
-  block (applicationId/versioning from `../fork.properties`, `key.properties` signing — both
+  block (applicationId/versioning from `../fork.properties`, `keystore.properties` signing — both
   upstream mechanisms, minimally patched).
 - `assets/graphics/` — logo master `icon.svg` + PNG exports (fork-sensitive: branding).
 - Flavors: `normal` and `fdroid` (`applicationIdSuffix .fdroid`, entry `main_fdroid.dart`) — we

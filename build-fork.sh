@@ -54,7 +54,7 @@ CERTS=$("$BUILD_TOOLS"/apksigner verify --print-certs "$OUT" 2>/dev/null) || CER
 CERT=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p;s/^V2 Signer: certificate SHA-256 digest: //p' \
     <<<"$CERTS" | sed -n 1p)
 [ "$CERT" = "$RELEASE_CERT" ] ||
-    die "$OUT is not signed with the release key (got '${CERT:-no signature}') — check android/key.properties"
+    die "$OUT is not signed with the release key (got '${CERT:-no signature}') — check keystore.properties"
 BADGING=$("$BUILD_TOOLS"/aapt2 dump badging "$OUT")
 BADGING=${BADGING%%$'\n'*}
 case "$BADGING" in

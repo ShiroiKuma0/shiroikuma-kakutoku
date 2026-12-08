@@ -23,7 +23,10 @@ var flutterVersionCode = localProperties.getProperty("flutter.versionCode") ?: "
 var flutterVersionName = localProperties.getProperty("flutter.versionName") ?: "1.0"
 
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
+// shiroikuma-kakutoku fork: the signing file is the gitignored keystore.properties at the
+// repository root (the rule of every 白い熊 fork); upstream's android/key.properties is the fallback.
+val keystorePropertiesFile = rootProject.file("../keystore.properties").takeIf { it.exists() }
+    ?: rootProject.file("key.properties")
 val keystorePropertiesExists = keystorePropertiesFile.exists()
 if (keystorePropertiesExists) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
