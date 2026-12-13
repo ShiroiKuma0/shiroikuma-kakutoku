@@ -5,6 +5,33 @@ first. Upstream keeps no changelog file — its own notes live in the GitHub rel
 this file is the whole changelog. Should upstream add a changelog file, it stays upstream’s and
 is never touched.
 
+## 1.7.5+010 — 2026-12-14
+
+### 白い熊 獲得
+Base: upstream Obtainium **1.7.5**, fork `versionCode` `23630010`. Build `+009` was not
+released; its change is part of this one.
+
+**Download:** `shiroikuma-kakutoku_1.7.5+010_arm64-v8a.apk` — the signed release build for
+arm64 phones.
+
+- **Update notifications: with sound, silent or off.** A new setting under “Background checks”,
+  “Update notifications”, decides how a background check announces the updates it found:
+  “With sound” (sound and heads-up, upstream’s way and the default), “Silent” (only in the
+  notification shade, on a channel of its own, “Updates available (silent)”, since Android cannot
+  quieten an existing channel) or “Off”. It covers the normal and the track-only update
+  notifications; the list in the app is unchanged. Fully translated into Japanese.
+- **Whole dropdown titles in the settings.** The card around each dropdown clipped to its own
+  shape and cut off the upper half of the floating title (“Colour scheme”, “App sort by”,
+  “Language”, “Group by” …); it now leaves room for it.
+- **A followed commit without a version borrows the installed build’s.** An upstream that tags
+  only “nightly” (termux-x11) gave the followed commit no version in front, so the latest
+  version read `2026-12-08.13-01.g4caafe89` beside an installed
+  `1.03.01+2026-12-08.07-49.gaa6ae9b6`. It now reads `1.03.01+2026-12-08.13-01.g4caafe89`. A
+  version file set on the entry still reads the exact version; the commits alone decide whether
+  the entry is current.
+- **Bosnian leaves the short language list.** With the new strings it is translated just under
+  four fifths (79.5 %), the bar for the list and for Android’s per-app language setting.
+
 ## 1.7.5+008 — 2026-12-08
 
 ### 白い熊 獲得

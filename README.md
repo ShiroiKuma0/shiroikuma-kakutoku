@@ -15,7 +15,7 @@ trusted, and a tightened edge-to-edge main screen.
 
 Installs **side-by-side** with Obtainium (app id `shiroikuma.kakutoku`).
 
-**📥 Latest release: [`1.7.5+008`](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases)
+**📥 Latest release: [`1.7.5+010`](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases)
 
 </div>
 
@@ -55,7 +55,8 @@ a tag is re-cut; the sha decides. A fork rebased onto **several** upstreams pins
 upstream, and **every** sha in the version is read, so each upstream gets its own entry and each
 matches its own pin. A repository with no releases gets no made-up prefix: a tag counts as the
 upstream version only when it looks like one, so the Emacs mirror’s `ttn-vms-21-2-B4` is passed
-over. Pick a branch to follow, and the release-only options grey themselves out
+over — and when no tag looks like a version (termux-x11 tags only `nightly`), the installed
+build’s own version stands in front, so both lines read alike. Pick a branch to follow, and the release-only options grey themselves out
 while commits are followed rather than quietly undoing the setting. Where the project's version
 lives in a **file** rather than in a tag — Jami keeps `versionName = "20260731-01"` in its
 `build.gradle.kts` and tags only `android/release_502` — name that file and, if the default
@@ -100,6 +101,12 @@ say what kind of thing the section is. Tap a chip and its section unfolds and sc
 state and the order are remembered and travel in the export. Rows that do something are pills that
 hug their label, rows that set something stay plain, and every row carries an icon coloured by what
 it does. **Everything previews live** — the whole app, and the page itself, restyles as you drag.
+
+## 🔕 Update notifications: with sound, silent or off
+Background checks no longer have to beep. **Update notifications** decides how found updates are
+announced: with sound and a heads-up as upstream does, **silently** in the shade (on a quiet
+channel of its own, since Android cannot quieten an existing one), or **not at all** — the list
+in the app shows them either way.
 
 ## 🌐 App language first — and Japanese throughout
 **App language** is the first section of the UI page. Its list is short on purpose: System
