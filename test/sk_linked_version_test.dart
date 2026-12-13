@@ -93,6 +93,32 @@ void main() {
     });
   });
 
+  group('skBorrowPinBase', () {
+    test('a bare followed commit takes the installed build\'s base', () {
+      expect(
+        skBorrowPinBase(
+          '2026-12-08.13-01.g4caafe89',
+          '1.03.01+2026-12-08.07-49.gaa6ae9b6',
+        ),
+        '1.03.01+2026-12-08.13-01.g4caafe89',
+      );
+    });
+    test('a commit that has a version, or a plain release, stays', () {
+      const installed = '1.03.01+2026-12-08.07-49.gaa6ae9b6';
+      expect(
+        skBorrowPinBase('1.04+2026-12-08.13-01.g4caafe89', installed),
+        '1.04+2026-12-08.13-01.g4caafe89',
+      );
+      expect(skBorrowPinBase('1.04', installed), '1.04');
+    });
+    test('nothing to borrow leaves it as it is', () {
+      const latest = '2026-12-08.13-01.g4caafe89';
+      expect(skBorrowPinBase(latest, null), latest);
+      expect(skBorrowPinBase(latest, '2026-12-08.07-49.gaa6ae9b6'), latest);
+      expect(skBorrowPinBase(latest, '1.03.01'), latest);
+    });
+  });
+
   group('skVersionFromTag', () {
     test('a version tag is the version, without its v', () {
       expect(skVersionFromTag('v0.2.79'), '0.2.79');

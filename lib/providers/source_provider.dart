@@ -47,6 +47,7 @@ import 'package:obtainium/custom_errors.dart';
 import 'package:obtainium/models/app.dart';
 import 'package:obtainium/models/typed_settings.dart';
 import 'package:obtainium/providers/settings_provider.dart';
+import 'package:obtainium/providers/sk_linked_version.dart';
 import 'package:obtainium/services/apk_filter_service.dart';
 import 'package:obtainium/services/version_service.dart';
 import 'package:obtainium/utils/min_update_age.dart';
@@ -303,6 +304,9 @@ class SourceProvider {
         version: apk.releaseDate!.microsecondsSinceEpoch.toString(),
       );
     }
+    apk = apk.copyWith(
+      version: skBorrowPinBase(apk.version, currentApp?.installedVersion),
+    );
     apk = apk.copyWith(
       apkUrls: filterApks(
         apk.apkUrls,

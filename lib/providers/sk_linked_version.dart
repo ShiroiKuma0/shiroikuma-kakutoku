@@ -307,6 +307,24 @@ String? skGitPinBase(String version) {
   return version.trim().substring(0, match.start);
 }
 
+/// A followed commit's version with the upstream version put in front when
+/// its source found none — "2026-12-08.13-01.g4caafe89" beside an installed
+/// "1.03.01+2026-12-08.07-49.gaa6ae9b6" reads
+/// "1.03.01+2026-12-08.13-01.g4caafe89". Upstreams that tag only "nightly"
+/// (termux-x11) give [skVersionFromTag] nothing to take, and the two lines
+/// would otherwise differ in shape where they differ only in the commit. The
+/// installed build's own base is the best guess there is; a version file set
+/// on the entry reads the exact one. Only a label: commits decide currency.
+String skBorrowPinBase(String latest, String? installed) {
+  if (installed == null) return latest;
+  final l = latest.trim();
+  final match = _gitPinTail.firstMatch(l.toLowerCase());
+  if (match == null || match.start != 0) return latest;
+  final base = skGitPinBase(installed);
+  if (base == null) return latest;
+  return '$base+$l';
+}
+
 /// Whether two commit hashes denote the same commit. Lengths can differ (8
 /// characters here, more elsewhere), so the shorter is matched as a prefix.
 bool skCommitsMatch(String a, String b) => a.startsWith(b) || b.startsWith(a);
