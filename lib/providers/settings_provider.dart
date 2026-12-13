@@ -77,6 +77,12 @@ enum AppListDensity { standard, compact, dense }
 /// charging) is unmet. When the condition is met the mode is irrelevant.
 enum BgGuardMode { nothing, checksOnly, checksAndUpdates }
 
+/// Fork: how a background check announces the updates it found — with sound
+/// and a heads-up (upstream's only behaviour), quietly in the shade, or not
+/// at all. "Silent" needs its own channel: Android fixes a channel's
+/// importance when it is first created, so the loud one cannot be quietened.
+enum SkUpdateNotifMode { sound, silent, off }
+
 class SettingsProvider with ChangeNotifier {
   SharedPreferences? prefs;
   String? defaultAppDir;
@@ -758,6 +764,19 @@ class SettingsProvider with ChangeNotifier {
 
   void _setBgGuardMode(String key, BgGuardMode mode) {
     prefs?.setString(key, mode.name);
+    notifyListeners();
+  }
+
+  SkUpdateNotifMode get skUpdateNotifMode {
+    final stored = _getString('skUpdateNotifMode');
+    return SkUpdateNotifMode.values.firstWhere(
+      (m) => m.name == stored,
+      orElse: () => SkUpdateNotifMode.sound,
+    );
+  }
+
+  set skUpdateNotifMode(SkUpdateNotifMode mode) {
+    prefs?.setString('skUpdateNotifMode', mode.name);
     notifyListeners();
   }
 

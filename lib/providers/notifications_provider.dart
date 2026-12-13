@@ -100,6 +100,10 @@ String _buildUpdateMessage(
   return plural(pluralKey, count, args: [name, count.toString()]);
 }
 
+/// Fork: the channel of the "Silent" update notifications
+/// ([SkUpdateNotifMode.silent]) — low importance, so no sound and no heads-up.
+const String skSilentUpdatesChannel = 'UPDATES_AVAILABLE_SILENT';
+
 class ObtainiumNotification {
   late int id;
   late String title;
@@ -133,7 +137,7 @@ class ObtainiumNotification {
 }
 
 class UpdateNotification extends ObtainiumNotification {
-  UpdateNotification(List<App> updates, {int? id})
+  UpdateNotification(List<App> updates, {int? id, bool silent = false})
     : super(
         id ?? updateNotificationId,
         tr('updatesAvailable'),
@@ -143,16 +147,20 @@ class UpdateNotification extends ObtainiumNotification {
           singleKey: 'xHasAnUpdate',
           pluralKey: 'xAndNMoreUpdatesAvailable',
         ),
-        'UPDATES_AVAILABLE',
-        tr('updatesAvailableNotifChannel'),
+        silent ? skSilentUpdatesChannel : 'UPDATES_AVAILABLE',
+        tr(
+          silent
+              ? 'updatesAvailableSilentNotifChannel'
+              : 'updatesAvailableNotifChannel',
+        ),
         tr('updatesAvailableNotifDescription'),
-        Importance.max,
+        silent ? Importance.low : Importance.max,
         appId: updates.length == 1 ? updates.first.id : null,
       );
 }
 
 class TrackOnlyUpdateNotification extends ObtainiumNotification {
-  TrackOnlyUpdateNotification(List<App> updates, {int? id})
+  TrackOnlyUpdateNotification(List<App> updates, {int? id, bool silent = false})
     : super(
         id ?? trackOnlyUpdateNotificationId,
         tr('trackOnlyUpdatesAvailable'),
@@ -162,10 +170,14 @@ class TrackOnlyUpdateNotification extends ObtainiumNotification {
           singleKey: 'xHasAnUpdate',
           pluralKey: 'xAndNMoreUpdatesAvailable',
         ),
-        'UPDATES_AVAILABLE',
-        tr('updatesAvailableNotifChannel'),
+        silent ? skSilentUpdatesChannel : 'UPDATES_AVAILABLE',
+        tr(
+          silent
+              ? 'updatesAvailableSilentNotifChannel'
+              : 'updatesAvailableNotifChannel',
+        ),
         tr('updatesAvailableNotifDescription'),
-        Importance.max,
+        silent ? Importance.low : Importance.max,
         appId: updates.length == 1 ? updates.first.id : null,
       );
 }

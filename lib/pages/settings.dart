@@ -331,8 +331,12 @@ class _SettingsPageState extends State<SettingsPage> {
     child: Text(text, style: Theme.of(context).textTheme.labelSmall),
   );
 
+  // Fork: the top padding gives the floating label room. It sits half above
+  // the field's outline, and the tile clips to its own shape, which cut the
+  // upper half of every dropdown title off.
   Widget _fieldTile(BuildContext context, Widget field) => ConnectedCard(
     color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    padding: const EdgeInsets.only(top: 10),
     child: field,
   );
 
@@ -734,6 +738,31 @@ class _SettingsPageState extends State<SettingsPage> {
                 if (value != null) {
                   settingsProvider.bgGuardWhileCharging = value;
                 }
+              },
+            ),
+          ),
+          _fieldTile(
+            context,
+            TvDropdownMenu<SkUpdateNotifMode>(
+              expandedInsets: EdgeInsets.zero,
+              label: Text(tr('updateNotifications')),
+              initialSelection: settingsProvider.skUpdateNotifMode,
+              dropdownMenuEntries: [
+                DropdownMenuEntry(
+                  value: SkUpdateNotifMode.sound,
+                  label: tr('updateNotificationsSound'),
+                ),
+                DropdownMenuEntry(
+                  value: SkUpdateNotifMode.silent,
+                  label: tr('updateNotificationsSilent'),
+                ),
+                DropdownMenuEntry(
+                  value: SkUpdateNotifMode.off,
+                  label: tr('updateNotificationsOff'),
+                ),
+              ],
+              onSelected: (value) {
+                if (value != null) settingsProvider.skUpdateNotifMode = value;
               },
             ),
           ),

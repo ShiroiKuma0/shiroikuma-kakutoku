@@ -1303,13 +1303,27 @@ Future<void> bgUpdateCheck(
       }
     }
 
+    final notifMode = appsProvider.settingsProvider.skUpdateNotifMode;
+    final silent = notifMode == SkUpdateNotifMode.silent;
+    if (notifMode == SkUpdateNotifMode.off) {
+      AppLogger.info(
+        'BG update task: update notifications are off; '
+        '${toNotify.length + trackOnlyToNotify.length} not posted.',
+      );
+      toNotify.clear();
+      trackOnlyToNotify.clear();
+    }
     if (toNotify.isNotEmpty) {
-      unawaited(notificationsProvider.notify(UpdateNotification(toNotify)));
+      unawaited(
+        notificationsProvider.notify(
+          UpdateNotification(toNotify, silent: silent),
+        ),
+      );
     }
     if (trackOnlyToNotify.isNotEmpty) {
       unawaited(
         notificationsProvider.notify(
-          TrackOnlyUpdateNotification(trackOnlyToNotify),
+          TrackOnlyUpdateNotification(trackOnlyToNotify, silent: silent),
         ),
       );
     }

@@ -305,7 +305,7 @@ void main() {
       expect(system, findsOneWidget);
       expect(
         tester.getTopLeft(system).dy,
-        lessThan(tester.getTopLeft(find.text('Bosanski')).dy),
+        lessThan(tester.getTopLeft(find.text('Deutsch')).dy),
       );
       // A flag on every pill and row, the globe on “System default”.
       final flags = tester

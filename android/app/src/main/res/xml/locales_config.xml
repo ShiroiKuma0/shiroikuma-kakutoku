@@ -2,7 +2,6 @@
 <!-- Fork: the short list of lib/components/sk_language.dart, so that the
      system's per-app language screen offers the same few languages. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
-    <locale android:name="bs"/>
     <locale android:name="de"/>
     <locale android:name="el"/>
     <locale android:name="en"/>

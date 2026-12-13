@@ -49,7 +49,6 @@ class SkLanguage {
 const List<SkLanguage> skLanguages = [
   SkLanguage(Locale('ja'), '日本語', '日本', 'ja-JP', 'jp'),
   SkLanguage(Locale('en'), 'English', 'United States', 'en-US', 'us'),
-  SkLanguage(Locale('bs'), 'Bosanski', 'Bosna i Hercegovina', 'bs-BA', 'ba'),
   SkLanguage(Locale('de'), 'Deutsch', 'Deutschland', 'de-DE', 'de'),
   SkLanguage(Locale('es'), 'Español', 'España', 'es-ES', 'es'),
   SkLanguage(Locale('fr'), 'Français', 'France', 'fr-FR', 'fr'),
