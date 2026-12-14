@@ -971,9 +971,19 @@ class AppListBuilder {
       if (app.app.installedVersion == null && !(filter.includeNonInstalled)) {
         return false;
       }
-      for (var t in nameTokens) {
-        if (!app.name.toLowerCase().contains(t.toLowerCase())) {
-          return false;
+      // Fork: a search word also matches the app ID and the linked package
+      // (e.g. “shiroikuma.kakutoku”), and the linked app’s label.
+      if (nameTokens.isNotEmpty) {
+        final haystack = [
+          app.name,
+          app.linkedLabel ?? '',
+          app.app.id,
+          skLinkedPackage(app.app) ?? '',
+        ].join('\n').toLowerCase();
+        for (var t in nameTokens) {
+          if (!haystack.contains(t.toLowerCase())) {
+            return false;
+          }
         }
       }
       for (var t in authorTokens) {
