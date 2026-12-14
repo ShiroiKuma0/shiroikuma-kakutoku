@@ -161,6 +161,14 @@ void main() {
       expect(GitLab.skVersionFromFileText(gradle, '  '), '4.8.5');
     });
 
+    test('reads a Groovy build file by default too', () {
+      const groovy =
+          "defaultConfig {\n        versionCode 374\n        versionName '1.1.37'\n}";
+      expect(GitLab.skVersionFromFileText(groovy, null), '1.1.37');
+      expect(GitLab.skVersionFromFileText('versionName "2.0"', null), '2.0');
+      expect(GitLab.skVersionFromFileText("versionName = '3.1'", null), '3.1');
+    });
+
     test('follows the entry\'s own expression', () {
       expect(
         GitLab.skVersionFromFileText('VERSION=v1.2.3', r'VERSION=(\S+)'),

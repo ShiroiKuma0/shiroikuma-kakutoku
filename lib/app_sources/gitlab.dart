@@ -190,7 +190,7 @@ class GitLab extends AppSource {
 
   /// Fork: the version a file of the repo declares, read out of its text —
   /// the first group of the entry's regular expression, or of the Gradle
-  /// `versionName = "…"` literal when none is given. Null when nothing matches.
+  /// `versionName` literal (Kotlin `= "…"` or Groovy `'…'`) when none is given. Null when nothing matches.
   static String? skVersionFromFileText(String text, String? pattern) {
     final p = pattern?.trim() ?? '';
     final RegExpMatch? match;

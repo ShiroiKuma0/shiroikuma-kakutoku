@@ -1091,8 +1091,11 @@ class GitHub extends AppSource {
   }
 
   /// Fork: the version literal nearly every Gradle project carries, used when
-  /// a version file is named without a regex of its own.
-  static const String _defaultVersionFileRegEx = r'versionName\s*=\s*"([^"]+)"';
+  /// a version file is named without a regex of its own — Kotlin script
+  /// (`versionName = "1.2.3"`) and Groovy (`versionName '1.2.3'`, with or
+  /// without "=", either quote) alike.
+  static const String _defaultVersionFileRegEx =
+      r'''versionName\s*=?\s*['"]([^'"]+)['"]''';
 
   /// The same, for the other sources that follow commits (GitLab).
   static const String skDefaultVersionFileRegEx = _defaultVersionFileRegEx;
