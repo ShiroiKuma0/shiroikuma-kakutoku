@@ -15,7 +15,7 @@ trusted, and a tightened edge-to-edge main screen.
 
 Installs **side-by-side** with Obtainium (app id `shiroikuma.kakutoku`).
 
-**📥 Latest release: [`1.7.5+010`](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases)
+**📥 Latest release: [`1.7.5+012`](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases)
 
 </div>
 
@@ -60,7 +60,7 @@ build’s own version stands in front, so both lines read alike. Pick a branch t
 while commits are followed rather than quietly undoing the setting. Where the project's version
 lives in a **file** rather than in a tag — Jami keeps `versionName = "20260731-01"` in its
 `build.gradle.kts` and tags only `android/release_502` — name that file and, if the default
-`versionName = "…"` does not fit, a regex; it is read **at the followed commit's own sha**, so the
+`versionName` literal (Kotlin `= "…"` or Groovy `'…'`) does not fit, a regex; it is read **at the followed commit's own sha**, so the
 version and the sha always describe the same commit. And an entry that still follows
 **releases** no longer cries wolf at a git-pinned build: `4.8.5+2026-11-28.08-05.g5bfabd01`
 measured against the release `4.8.5` is current, until a release above 4.8.5 appears.
@@ -198,6 +198,8 @@ to stock.
 A compact app bar (no tall expanding header), full-width content with no dead side margins, and app
 cards that run nearly edge-to-edge. The **Install/update apps** banner is off by default — the
 per-app buttons and the selection menu already do the job — and can be switched back on in Settings.
+The search bar finds an app by its **app ID** as well as by its name — the entry’s own package or the
+linked build’s, so `shiroikuma.kakutoku`, or just `kakutoku`, finds this app.
 
 ## 🩸 A removal dialog that reads like one
 The confirm button says **Remove**, not "Continue", and sits at the far left with Cancel at the far

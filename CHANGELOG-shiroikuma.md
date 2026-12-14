@@ -5,6 +5,26 @@ first. Upstream keeps no changelog file — its own notes live in the GitHub rel
 this file is the whole changelog. Should upstream add a changelog file, it stays upstream’s and
 is never touched.
 
+## 1.7.5+012 — 2026-12-14
+
+### 白い熊 獲得
+Base: upstream Obtainium **1.7.5**, fork `versionCode` `23630012`. Build `+011` was not
+released; its change is part of this one.
+
+**Download:** `shiroikuma-kakutoku_1.7.5+012_arm64-v8a.apk` — the signed release build for
+arm64 phones.
+
+- **The search finds an app by its ID.** A word in the search bar of the app list now matches
+  the entry’s name, the linked app’s label (the part after ⇒), the entry’s own app ID and the
+  linked package — so `shiroikuma.kakutoku`, or just `kakutoku`, finds 白い熊 獲得. Several words
+  still all have to match, case ignored. The “App name” field of the filter dialog is the same
+  filter and matches the same way.
+- **A version file in Groovy is read too.** A followed commit takes its version from the file
+  named on the entry; the default pattern knew only the Kotlin form `versionName = "…"`, so a
+  Groovy `build.gradle` (Handy Reading: `versionName '1.1.37'`) matched nothing and the commit
+  fell back to the stale release tag `v1.1.6`. The default now takes an optional `=` and either
+  quote, for GitHub and GitLab alike; naming the file is enough.
+
 ## 1.7.5+010 — 2026-12-14
 
 ### 白い熊 獲得
