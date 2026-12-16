@@ -5,6 +5,45 @@ first. Upstream keeps no changelog file — its own notes live in the GitHub rel
 this file is the whole changelog. Should upstream add a changelog file, it stays upstream’s and
 is never touched.
 
+## 1.7.5+016 — 2026-12-16
+
+### 白い熊 獲得
+Base: upstream Obtainium **1.7.5**, fork `versionCode` `23630016`. Builds `+013` to `+015` were
+not released; their changes are part of this one.
+
+**Download:** `shiroikuma-kakutoku_1.7.5+016_arm64-v8a.apk` — the signed release build for
+arm64 phones.
+
+- **Filters in one row, the shared black-yellow way.** The filter bottom sheet of the app list is
+  gone. Under the search bar now sits a row of chips: the 族 button, the pinned chips (by default
+  “Update available” and “Not installed”) and a fold button that opens a panel with every group —
+  state (update available, up to date, not installed, our sister apps only), category, source,
+  the typed fields (author, app ID) and the sort order. A chosen filter shows as a token in the
+  row. Above the row a bar in the state colours shows how the listed apps split, and the search
+  bar counts “shown / all”; its ⋮ menu selects or deselects every listed app. Hold a chip to
+  move it, pin it or unpin it — with a vibration when the hold takes — or hold and let go to have
+  it explained. The order and the pins are kept per screen.
+- **A new “Filters” section on the UI page**: frame widths of a chosen and an unchosen chip, the
+  glow, the height and dimming of the share bar, and the colour of every state and group.
+  “Reset filter order” under Maintenance puts the chips back.
+- **The page of a linked app shows our build first.** For an entry linked to one of our own
+  packages (`shiroikuma.*`) the page opens with a version band — our version with its full build
+  time on the left, upstream’s with its full publish time on the right — framed orange with a
+  glow and the words “New upstream version” when upstream is ahead, green with a ✓ when not.
+  Below it, the “Our build” card: icon, label, package and installed version, then our GitHub
+  repository, the latest release with its publish time and a link to its changes (with a note
+  when the installed build is not the newest), and every file of that release — APK, and DEB or
+  ZIP where there are any — with its size. The upstream card follows with its source, app ID
+  and “Download release asset”.
+- **Share and copy beside every link** on that page: repository, release, each file and
+  upstream’s address carry a share button and a copy button; the app ID, not being a link, only
+  a copy button.
+- **Apps with an update stand out in the list**: an orange frame with a glow and an orange
+  ground, so they are seen without telling orange from yellow. Both colours are roles under
+  “Lists” on the UI page — “Frame of an app with an update” and “Ground of an app with an
+  update”.
+- Every new string is translated into Japanese.
+
 ## 1.7.5+012 — 2026-12-14
 
 ### 白い熊 獲得

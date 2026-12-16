@@ -15,7 +15,7 @@ trusted, and a tightened edge-to-edge main screen.
 
 Installs **side-by-side** with Obtainium (app id `shiroikuma.kakutoku`).
 
-**📥 Latest release: [`1.7.5+012`](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases)
+**📥 Latest release: [`1.7.5+016`](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases)
 
 </div>
 
@@ -37,6 +37,20 @@ the same phone — reads **`白い熊 獲得 ⇒ Obtainium`**, ours first, and n
 `+NNN` counter included, so you can see at a glance which one is on the device. When upstream moves
 ahead, the entry raises the **same download arrow as any other app with an update**; pressing it
 says which fork to rebase and onto which upstream version, since that APK is yours to build.
+
+## 🪪 Our build on the page of the app it follows
+Open an entry linked to one of our own builds and the page starts with a **version band** — our
+version and its build time beside upstream’s and its publish time — glowing **orange** the moment
+upstream is ahead, green when we are level. Below it sits **our build**: the GitHub repository,
+the latest release and every file of it (APK, DEB, ZIP), each with a **share** and a **copy**
+button; upstream’s card follows. In the list, an app with an update wears an **orange frame on
+an orange ground**, plain to see even for colour-blind eyes.
+
+## 🧺 Filters in one row
+The filter sheet is gone: a row of chips under the search bar narrows the list — update
+available, not installed, a category, a source, an author, the sort order — with a bar of state
+colours showing the split and a “shown / all” count. Hold a chip to move or pin it, or to have it
+explained.
 
 ## ✏️ Name each entry yourself
 Every entry's **Title** is editable and leads its Edit page, opening filled with the title it
