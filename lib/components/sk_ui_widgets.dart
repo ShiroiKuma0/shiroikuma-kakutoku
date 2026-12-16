@@ -63,6 +63,7 @@ IconData skSectionIcon(SkSection s) => switch (s) {
   SkSection.page => Icons.tune,
   SkSection.picker => Icons.colorize,
   SkSection.screens => Icons.layers_outlined,
+  SkSection.filters => Icons.filter_list_rounded,
   SkSection.maintenance => Icons.build_outlined,
 };
 

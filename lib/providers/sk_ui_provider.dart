@@ -18,7 +18,6 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 /// Current defaults revision. Bump when a shipped default changes and old
 /// saved states should be migrated (see [SkUiProvider.initialize]).
 const int skCurrentBtnRev = 1;
@@ -77,6 +76,16 @@ class SkUiKnobs {
   List<String> sectionOrder;
   List<String> sectionsOpen;
 
+  // Filters (the head of a narrowed list): the measures of its look …
+  double filterOnFrame; // dp, the frame of what is on
+  double filterOffFrame; // dp, the frame of what is off
+  double filterGlow; // dp, the glow around what is on; 0 = none
+  double filterBarHeight; // dp, the share bar
+  double filterBarDim; // 0 .. 1, the strength of the segments not chosen
+  // … and the arrangement of each screen's filters: screen → layout (see
+  // SkFilterLayout). Kept here, so it travels in the export.
+  Map<String, Map<String, dynamic>> filterLayouts;
+
   SkUiKnobs({
     this.enabled = true,
     Color? background,
@@ -102,6 +111,12 @@ class SkUiKnobs {
     Map<String, int>? roles,
     List<String>? sectionOrder,
     List<String>? sectionsOpen,
+    this.filterOnFrame = 3,
+    this.filterOffFrame = 1.25,
+    this.filterGlow = 8,
+    this.filterBarHeight = 6,
+    this.filterBarDim = 0.38,
+    Map<String, Map<String, dynamic>>? filterLayouts,
   }) : background = background ?? Color(SkBase.background.defaultArgb),
        surface = surface ?? Color(SkBase.surface.defaultArgb),
        textPrimary = textPrimary ?? Color(SkBase.text.defaultArgb),
@@ -117,7 +132,8 @@ class SkUiKnobs {
        fabForeground = fabForeground ?? Color(SkBase.fabInk.defaultArgb),
        roles = roles ?? {},
        sectionOrder = sectionOrder ?? [],
-       sectionsOpen = sectionsOpen ?? [];
+       sectionsOpen = sectionsOpen ?? [],
+       filterLayouts = filterLayouts ?? {};
 
   /// A foundation colour by name.
   Color base(SkBase b) => switch (b) {
@@ -166,8 +182,7 @@ class SkUiKnobs {
 
   factory SkUiKnobs.fromJson(Map<String, dynamic> m) {
     final d = SkUiKnobs();
-    Color c(String k, Color def) =>
-        m[k] is int ? Color(m[k] as int) : def;
+    Color c(String k, Color def) => m[k] is int ? Color(m[k] as int) : def;
     double n(String k, double def) =>
         m[k] is num ? (m[k] as num).toDouble() : def;
     List<String>? strings(String k) =>
@@ -203,6 +218,18 @@ class SkUiKnobs {
           : null,
       sectionOrder: strings('sectionOrder'),
       sectionsOpen: strings('sectionsOpen'),
+      filterOnFrame: n('filterOnFrame', d.filterOnFrame),
+      filterOffFrame: n('filterOffFrame', d.filterOffFrame),
+      filterGlow: n('filterGlow', d.filterGlow),
+      filterBarHeight: n('filterBarHeight', d.filterBarHeight),
+      filterBarDim: n('filterBarDim', d.filterBarDim),
+      filterLayouts: m['filterLayouts'] is Map
+          ? {
+              for (final e in (m['filterLayouts'] as Map).entries)
+                if (e.key is String && e.value is Map)
+                  e.key as String: Map<String, dynamic>.from(e.value as Map),
+            }
+          : null,
     );
   }
 
@@ -231,6 +258,12 @@ class SkUiKnobs {
     'roles': roles,
     'sectionOrder': sectionOrder,
     'sectionsOpen': sectionsOpen,
+    'filterOnFrame': filterOnFrame,
+    'filterOffFrame': filterOffFrame,
+    'filterGlow': filterGlow,
+    'filterBarHeight': filterBarHeight,
+    'filterBarDim': filterBarDim,
+    'filterLayouts': filterLayouts,
   };
 }
 
@@ -356,6 +389,28 @@ class SkUiProvider extends ChangeNotifier {
     save();
   }
 
+  /// The stored filter arrangement of [screen]; empty when it has none.
+  Map<String, dynamic> filterLayout(String screen) =>
+      knobs.filterLayouts[screen] ?? <String, dynamic>{};
+
+  void setFilterLayout(String screen, Map<String, dynamic> layout) {
+    knobs.filterLayouts[screen] = layout;
+    save();
+  }
+
+  /// "Reset filter order": the order of groups and chips and the pins of
+  /// every screen back to their defaults. Whether a fold-under is open, and
+  /// its size, are left as they are.
+  void resetFilterOrder() {
+    for (final layout in knobs.filterLayouts.values) {
+      layout
+        ..remove('groups')
+        ..remove('chips')
+        ..remove('pins');
+    }
+    save();
+  }
+
   void pushRecentColor(Color c) {
     recentColors.removeWhere((e) => e.toARGB32() == c.toARGB32());
     recentColors.insert(0, c);
@@ -397,9 +452,9 @@ class SkUiProvider extends ChangeNotifier {
       try {
         final loader = FontLoader(family)
           ..addFont(
-            f
-                .readAsBytes()
-                .then((b) => ByteData.sublistView(Uint8List.fromList(b))),
+            f.readAsBytes().then(
+              (b) => ByteData.sublistView(Uint8List.fromList(b)),
+            ),
           );
         await loader.load();
         names.add(family);
@@ -422,9 +477,9 @@ class SkUiProvider extends ChangeNotifier {
     try {
       final loader = FontLoader(family)
         ..addFont(
-          dest
-              .readAsBytes()
-              .then((b) => ByteData.sublistView(Uint8List.fromList(b))),
+          dest.readAsBytes().then(
+            (b) => ByteData.sublistView(Uint8List.fromList(b)),
+          ),
         );
       await loader.load();
     } catch (_) {
@@ -462,9 +517,9 @@ class SkUiProvider extends ChangeNotifier {
     try {
       final loader = FontLoader(family)
         ..addFont(
-          dest
-              .readAsBytes()
-              .then((b) => ByteData.sublistView(Uint8List.fromList(b))),
+          dest.readAsBytes().then(
+            (b) => ByteData.sublistView(Uint8List.fromList(b)),
+          ),
         );
       await loader.load();
     } catch (_) {

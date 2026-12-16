@@ -126,6 +126,7 @@ enum SkSection {
   page(SkSectionKind.base),
   progress(SkSectionKind.controls),
   screens(SkSectionKind.base),
+  filters(SkSectionKind.controls),
   messages(SkSectionKind.flash),
   picker(SkSectionKind.reach),
   maintenance(SkSectionKind.warning);
@@ -261,6 +262,8 @@ enum SkRole {
     SkDef(SkBase.background, SkBase.accent, 0.2),
   ),
   divider(SkSection.lists, _line, _border),
+  listUpdateFrame(SkSection.lists, _frame, SkDef.lit(0xFFFF8000)),
+  listUpdateGround(SkSection.lists, _ground, SkDef.lit(0xFF5A2D00)),
 
   // ---- Text fields and pickers ----
   fieldText(SkSection.fields, _ink, _text),
@@ -292,6 +295,15 @@ enum SkRole {
   sheetGround(SkSection.panels, _ground, _bg),
   sheetFrame(SkSection.panels, _frame, _border),
   sheetHandle(SkSection.panels, _mark, _dim),
+
+  // ---- The page of an entry linked to one of our builds ----
+  linkOurFrame(SkSection.panels, _frame, _accent),
+  linkNew(SkSection.panels, _mark, SkDef.lit(0xFFFF8000)),
+  linkCurrent(SkSection.panels, _mark, SkDef.lit(0xFF00A550)),
+  linkKindApk(SkSection.panels, _mark, SkDef.lit(0xFF00A550)),
+  linkKindDeb(SkSection.panels, _mark, SkDef.lit(0xFF0066FF)),
+  linkKindZip(SkSection.panels, _mark, SkDef.lit(0xFFFF8000)),
+  linkKindOther(SkSection.panels, _mark, _dim),
 
   // ---- Chips and selectors ----
   chipGround(SkSection.chips, _ground, _surface),
@@ -354,6 +366,24 @@ enum SkRole {
   sectionReach(SkSection.page, _glyph, SkDef.lit(0xFFFF8000)),
   sectionWarning(SkSection.page, _glyph, SkDef.lit(0xFFFF0000)),
   sectionFlash(SkSection.page, _glyph, SkDef.lit(0xFFFF3D7F)),
+
+  // ---- Filters: the head of a list that is narrowed ----
+  filterCount(SkSection.filters, _ink, _text),
+  filterTotal(SkSection.filters, _ink, _dim),
+  filterOffFrame(SkSection.filters, _frame, _switchOff),
+  filterLabel(SkSection.filters, _ink, _text),
+  filterPanelFrame(SkSection.filters, _frame, _border),
+  filterPanelGround(SkSection.filters, _ground, _bg),
+  filterHelp(SkSection.filters, _ink, _dim),
+  filterBadgeGround(SkSection.filters, _mark, _accent),
+  filterBadgeText(SkSection.filters, _ink, _onAccent),
+  filterBase(SkSection.filters, _glyph, _accent),
+  filterStateUpdate(SkSection.filters, _glyph, SkDef.lit(0xFFFF8000)),
+  filterStateCurrent(SkSection.filters, _glyph, SkDef.lit(0xFF00A550)),
+  filterStateNotInstalled(SkSection.filters, _glyph, SkDef.lit(0xFF00B0FF)),
+  filterGroupCategory(SkSection.filters, _glyph, SkDef.lit(0xFFFF3D7F)),
+  filterGroupSource(SkSection.filters, _glyph, SkDef.lit(0xFF0066FF)),
+  filterGroupTyped(SkSection.filters, _glyph, SkDef.lit(0xFF00B0FF)),
 
   // ---- The colour picker ----
   pickerRed(SkSection.picker, _line, SkDef.lit(0xFFFF5050)),

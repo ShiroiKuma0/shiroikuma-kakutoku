@@ -11,6 +11,7 @@ import 'package:obtainium/components/ui_widgets.dart';
 import 'package:obtainium/components/app_detail_widgets.dart';
 import 'package:obtainium/theme.dart';
 import 'package:obtainium/components/sk_eximport.dart';
+import 'package:obtainium/components/sk_linked_page.dart';
 import 'package:obtainium/providers/apps_provider.dart';
 import 'package:obtainium/utils/format_utils.dart';
 import 'package:obtainium/providers/notifications_provider.dart';
@@ -291,7 +292,11 @@ class _AppPageState extends State<AppPage> {
     return copy;
   }
 
+  /// Fork: raised on every refresh, so our build's releases are read again.
+  int _refreshTick = 0;
+
   Future<void> getUpdate(BuildContext context, {bool resetVersion = false}) {
+    _refreshTick++;
     return refreshAppMetadata(
       context,
       appId: appId,
@@ -1027,6 +1032,65 @@ class _AppPageState extends State<AppPage> {
     ];
   }
 
+  /// Fork: the notes the page of an entry linked to our build shows under
+  /// its version band — "set as updated" and the update health link.
+  List<Widget> _ourBuildNotes(AppInMemory app) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final setUpdatedAt = skIsSetUpdated(app.app)
+        ? skDisplayVersion(app.app.latestVersion)
+        : null;
+    final appData = app.app;
+    final UpdateHealthConfig? config = appData.disabled
+        ? null
+        : resolveUpdateHealthConfig(
+            appData.additionalSettings,
+            settingsProvider,
+          );
+    final reasons = config == null
+        ? const <UpdateHealthReason>[]
+        : evaluateUpdateHealthReasons(appData, config);
+    final ignored = config != null && isUpdateHealthIgnored(appData);
+    return [
+      if (setUpdatedAt != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: _detailNote(tr('setAsUpdatedNote', args: [setUpdatedAt])),
+        ),
+      if (reasons.isNotEmpty || ignored)
+        Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: InkWell(
+            onTap: () => NavHelper.pushUpdateHealthPage(context),
+            child: Row(
+              children: [
+                Icon(
+                  ignored ? Icons.info_outline : Icons.warning_amber_rounded,
+                  size: 16,
+                  color: ignored ? cs.onSurfaceVariant : cs.error,
+                ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    tr(
+                      updateHealthLinkLabelKey(
+                        ignored: ignored,
+                        reasons: reasons,
+                      ),
+                    ),
+                    style: tt.bodyMedium?.copyWith(
+                      color: cs.primary,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+    ];
+  }
+
   Widget _detailNote(String text) {
     final cs = Theme.of(context).colorScheme;
     return Padding(
@@ -1455,34 +1519,86 @@ class _AppPageState extends State<AppPage> {
                           // RefreshIndicator — this is what makes
                           // pull-down refresh work here at all.
                           physics: const AlwaysScrollableScrollPhysics(),
-                          slivers: [
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: AppSpacings.sm),
-                            ),
-                            _buildHeaderSection(app),
-                            ..._buildRepoRenameSection(app, appsProvider),
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: AppSpacings.sectionGap),
-                            ),
-                            ..._buildVersionInfoSections(app),
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: AppSpacings.sectionGap),
-                            ),
-                            ..._buildSourceInfoSections(
-                              app,
-                              appsProvider,
-                              certs,
-                              hasAssets,
-                            ),
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: AppSpacings.sectionGap),
-                            ),
-                            _buildCategorySection(app, appsProvider),
-                            ..._buildAboutSection(app),
-                            const SliverToBoxAdapter(
-                              child: SizedBox(height: 32),
-                            ),
-                          ],
+                          slivers: skShowsOurBuild(app)
+                              ? [
+                                  // Fork: an entry linked to one of our builds
+                                  // leads with it (lib/components/sk_linked_page.dart).
+                                  const SliverToBoxAdapter(
+                                    child: SizedBox(height: AppSpacings.sm),
+                                  ),
+                                  ..._buildRepoRenameSection(app, appsProvider),
+                                  SliverToBoxAdapter(
+                                    child: SkLinkedHead(
+                                      app: app!,
+                                      ourIcon: _buildAppIcon(app),
+                                      refreshTick: _refreshTick,
+                                      notes: _ourBuildNotes(app),
+                                      onChanges: getChangeLogFn(
+                                        context,
+                                        app.app,
+                                      ),
+                                      hasAssets: hasAssets,
+                                      onDownloadAssets: updating
+                                          ? null
+                                          : () async {
+                                              try {
+                                                await appsProvider
+                                                    .downloadAppAssets([
+                                                      app.app.id,
+                                                    ], context);
+                                              } catch (e) {
+                                                if (context.mounted) {
+                                                  showError(e, context);
+                                                }
+                                              }
+                                            },
+                                    ),
+                                  ),
+                                  const SliverToBoxAdapter(
+                                    child: SizedBox(
+                                      height: AppSpacings.sectionGap,
+                                    ),
+                                  ),
+                                  _buildCategorySection(app, appsProvider),
+                                  ..._buildAboutSection(app),
+                                  const SliverToBoxAdapter(
+                                    child: SizedBox(height: 32),
+                                  ),
+                                ]
+                              : [
+                                  const SliverToBoxAdapter(
+                                    child: SizedBox(height: AppSpacings.sm),
+                                  ),
+                                  _buildHeaderSection(app),
+                                  ..._buildRepoRenameSection(app, appsProvider),
+                                  const SliverToBoxAdapter(
+                                    child: SizedBox(
+                                      height: AppSpacings.sectionGap,
+                                    ),
+                                  ),
+                                  ..._buildVersionInfoSections(app),
+                                  const SliverToBoxAdapter(
+                                    child: SizedBox(
+                                      height: AppSpacings.sectionGap,
+                                    ),
+                                  ),
+                                  ..._buildSourceInfoSections(
+                                    app,
+                                    appsProvider,
+                                    certs,
+                                    hasAssets,
+                                  ),
+                                  const SliverToBoxAdapter(
+                                    child: SizedBox(
+                                      height: AppSpacings.sectionGap,
+                                    ),
+                                  ),
+                                  _buildCategorySection(app, appsProvider),
+                                  ..._buildAboutSection(app),
+                                  const SliverToBoxAdapter(
+                                    child: SizedBox(height: 32),
+                                  ),
+                                ],
                         ),
                       ),
                     ),

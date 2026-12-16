@@ -493,12 +493,98 @@ class _SkUiPageState extends State<SkUiPage> {
           onChangeEnd: (v) => commit(() => k.rowSpacing = v),
         ),
       ],
+      SkSection.filters => <Widget>[
+        SkNote(SkStr.filtersNote.t),
+        for (final (label, icon, value, min, max, divisions, set, text)
+            in <
+              (
+                String,
+                IconData,
+                double,
+                double,
+                double,
+                int,
+                void Function(double),
+                String,
+              )
+            >[
+              (
+                SkStr.filterOnFrame.t,
+                Icons.line_weight,
+                k.filterOnFrame,
+                0.5,
+                6,
+                22,
+                (v) => k.filterOnFrame = v,
+                '${k.filterOnFrame.toStringAsFixed(2)} dp',
+              ),
+              (
+                SkStr.filterOffFrame.t,
+                Icons.line_weight,
+                k.filterOffFrame,
+                0.5,
+                4,
+                14,
+                (v) => k.filterOffFrame = v,
+                '${k.filterOffFrame.toStringAsFixed(2)} dp',
+              ),
+              (
+                SkStr.filterGlow.t,
+                Icons.flare,
+                k.filterGlow,
+                0,
+                20,
+                20,
+                (v) => k.filterGlow = v,
+                k.filterGlow <= 0 ? SkStr.none.t : '${k.filterGlow.round()} dp',
+              ),
+              (
+                SkStr.filterBarHeight.t,
+                Icons.height,
+                k.filterBarHeight,
+                2,
+                14,
+                12,
+                (v) => k.filterBarHeight = v,
+                '${k.filterBarHeight.round()} dp',
+              ),
+              (
+                SkStr.filterBarDim.t,
+                Icons.opacity,
+                k.filterBarDim,
+                0.1,
+                1,
+                18,
+                (v) => k.filterBarDim = v,
+                '${(k.filterBarDim * 100).round()}%',
+              ),
+            ])
+          SkSliderRow(
+            label: label,
+            icon: icon,
+            value: value,
+            min: min,
+            max: max,
+            divisions: divisions,
+            valueText: text,
+            onChanged: (v) => live(() => set(v)),
+            onChangeEnd: (v) => commit(() => set(v)),
+          ),
+        SkSubgroupHeading(SkStr.colours.t),
+        SkRoleRows(s, level: 2),
+      ],
       SkSection.maintenance => <Widget>[
         SkActionRow(
           label: SkStr.resetOrder.t,
           icon: Icons.reorder,
           note: SkStr.resetOrderNote.t,
           onTap: sk.resetSectionOrder,
+        ),
+        SkActionRow(
+          label: SkStr.resetFilterOrder.t,
+          icon: Icons.filter_list_rounded,
+          note: SkStr.resetFilterOrderNote.t,
+          onTap: sk.resetFilterOrder,
         ),
         if (k.enabled)
           SkActionRow(

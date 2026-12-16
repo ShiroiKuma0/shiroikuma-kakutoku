@@ -12,6 +12,7 @@ import 'package:obtainium/components/sk_ui_widgets.dart';
 import 'package:obtainium/pages/sk_ui_page.dart';
 import 'package:obtainium/providers/settings_provider.dart';
 import 'package:obtainium/providers/sk_hidden_package.dart';
+import 'package:obtainium/providers/sk_our_release.dart';
 import 'package:obtainium/providers/sk_ui_provider.dart';
 import 'package:obtainium/sk_material.dart';
 import 'package:obtainium/sk_strings.dart';
@@ -64,6 +65,33 @@ void main() {
       expect(back.roles[SkRole.delete.name], 0xFFAA0000);
       expect(back.sectionOrder, ['maintenance', 'buttons']);
       expect(back.sectionsOpen, ['buttons']);
+    });
+
+    test('the filter measures and arrangement travel in the JSON', () {
+      final k = SkUiKnobs()
+        ..filterOnFrame = 4
+        ..filterLayouts['apps'] = {
+          'pins': ['state.update'],
+          'groups': ['source', 'category'],
+          'open': true,
+        };
+      final back = SkUiKnobs.fromJson(
+        jsonDecode(jsonEncode(k.toJson())) as Map<String, dynamic>,
+      );
+      expect(back.filterOnFrame, 4);
+      expect(back.filterLayouts['apps']?['pins'], ['state.update']);
+      expect(back.filterLayouts['apps']?['open'], true);
+      expect(SkUiKnobs().filterOffFrame, 1.25);
+    });
+
+    test('our build is published under the repository of its package', () {
+      expect(skIsOurPackage('shiroikuma.mahojutan'), isTrue);
+      expect(skIsOurPackage('dev.spiegl.flyingcarpet'), isFalse);
+      expect(skIsOurPackage('shiroikuma.'), isFalse);
+      expect(
+        skOurRepoFor('shiroikuma.mahojutan'),
+        'ShiroiKuma0/shiroikuma-mahojutan',
+      );
     });
 
     test('a settings blob from before the roles still loads', () {

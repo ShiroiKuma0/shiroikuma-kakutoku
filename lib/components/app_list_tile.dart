@@ -227,14 +227,52 @@ class _AppIconWidgetState extends State<AppIconWidget> {
 class AppListRowCard extends StatelessWidget {
   final Widget child;
 
-  const AppListRowCard({super.key, required this.child});
+  /// Fork: an app with an update on offer wears this frame — thick, in its
+  /// colour, with the glow of the filter look — as the version band of its
+  /// page does.
+  final bool hasUpdate;
+
+  const AppListRowCard({
+    super.key,
+    required this.child,
+    this.hasUpdate = false,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final shape = Theme.of(context).cardTheme.shape;
+    final sk = SkPalette.maybeOf(context);
+    Widget card = Card(clipBehavior: Clip.antiAlias, child: child);
+    if (hasUpdate && sk != null && shape is RoundedRectangleBorder) {
+      final color = sk[SkRole.listUpdateFrame];
+      final glow = context.watch<SkUiProvider>().knobs.filterGlow;
+      card = DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: shape.borderRadius,
+          boxShadow: glow > 0
+              ? [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.45),
+                    blurRadius: glow,
+                  ),
+                ]
+              : null,
+        ),
+        child: Card(
+          clipBehavior: Clip.antiAlias,
+          color: sk[SkRole.listUpdateGround],
+          surfaceTintColor: Colors.transparent,
+          shape: shape.copyWith(
+            side: BorderSide(color: color, width: skPillMainWidth),
+          ),
+          child: child,
+        ),
+      );
+    }
     return Padding(
       // Fork: minimal horizontal whitespace around the app cards.
       padding: const EdgeInsets.fromLTRB(2, 4, 2, 4),
-      child: Card(clipBehavior: Clip.antiAlias, child: child),
+      child: card,
     );
   }
 }
@@ -890,12 +928,39 @@ class AppListGroupSection extends StatelessWidget {
   }
 }
 
+/// Fork: the exclusive state an app is in, for the share bar and the
+/// "State" group of the Apps tab's filters.
+enum SkAppState { update, current, notInstalled }
+
+/// The same split the old "Up to date apps" / "Non-installed apps" switches
+/// made: not installed; an update on offer; everything else is current —
+/// including an installed version that merely differs from one that cannot
+/// be installed over it.
+SkAppState skAppState(AppInMemory app, SettingsProvider settingsProvider) {
+  if (app.app.installedVersion == null) return SkAppState.notInstalled;
+  if (!skIsOutdated(app.app)) return SkAppState.current;
+  if (app.app.installedVersion != app.app.latestVersion &&
+      !isAppUpdateable(app.app, settingsProvider)) {
+    return SkAppState.current;
+  }
+  return SkAppState.update;
+}
+
+/// Fork: one of our own builds — its ID or its linked package is ours.
+bool skIsSisterApp(AppInMemory app) =>
+    app.app.id.startsWith('shiroikuma.') ||
+    (skLinkedPackage(app.app)?.startsWith('shiroikuma.') ?? false);
+
 class AppsFilter {
   String nameFilter;
   String authorFilter;
   String idFilter;
-  bool includeUptodate;
-  bool includeNonInstalled;
+
+  /// Fork: null = every state.
+  SkAppState? state;
+
+  /// Fork: 族 — only our own builds.
+  bool sisterOnly;
   Set<String> categoryFilter;
   String sourceFilter;
 
@@ -903,38 +968,18 @@ class AppsFilter {
     this.nameFilter = '',
     this.authorFilter = '',
     this.idFilter = '',
-    this.includeUptodate = true,
-    this.includeNonInstalled = true,
+    this.state,
+    this.sisterOnly = false,
     this.categoryFilter = const {},
     this.sourceFilter = '',
   });
-
-  Map<String, dynamic> toFormValuesMap() {
-    return {
-      'appName': nameFilter,
-      'author': authorFilter,
-      'appId': idFilter,
-      'upToDateApps': includeUptodate,
-      'nonInstalledApps': includeNonInstalled,
-      'sourceFilter': sourceFilter,
-    };
-  }
-
-  void setFormValuesFromMap(Map<String, dynamic> values) {
-    nameFilter = values['appName'] as String? ?? '';
-    authorFilter = values['author'] as String? ?? '';
-    idFilter = values['appId'] as String? ?? '';
-    includeUptodate = values['upToDateApps'] as bool? ?? false;
-    includeNonInstalled = values['nonInstalledApps'] as bool? ?? false;
-    sourceFilter = values['sourceFilter'] as String? ?? '';
-  }
 
   bool isIdenticalTo(AppsFilter other, SettingsProvider settingsProvider) =>
       authorFilter.trim() == other.authorFilter.trim() &&
       nameFilter.trim() == other.nameFilter.trim() &&
       idFilter.trim() == other.idFilter.trim() &&
-      includeUptodate == other.includeUptodate &&
-      includeNonInstalled == other.includeNonInstalled &&
+      state == other.state &&
+      sisterOnly == other.sisterOnly &&
       settingsProvider.setEqual(categoryFilter, other.categoryFilter) &&
       sourceFilter.trim() == other.sourceFilter.trim();
 }
@@ -959,16 +1004,11 @@ class AppListBuilder {
         : const <String>[];
 
     return apps.where((app) {
-      if (!skIsOutdated(app.app) && !(filter.includeUptodate)) {
+      if (filter.state != null &&
+          skAppState(app, settingsProvider) != filter.state) {
         return false;
       }
-      if (app.app.installedVersion != null &&
-          app.app.installedVersion != app.app.latestVersion &&
-          !isAppUpdateable(app.app, settingsProvider) &&
-          !(filter.includeUptodate)) {
-        return false;
-      }
-      if (app.app.installedVersion == null && !(filter.includeNonInstalled)) {
+      if (filter.sisterOnly && !skIsSisterApp(app)) {
         return false;
       }
       // Fork: a search word also matches the app ID and the linked package

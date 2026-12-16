@@ -7,6 +7,10 @@ import 'package:obtainium/sk_material.dart';
 import 'package:obtainium/components/app_list_tile.dart';
 import 'package:obtainium/utils/string_utils.dart';
 import 'package:obtainium/components/category_editor.dart';
+import 'package:obtainium/components/sk_filters.dart';
+import 'package:obtainium/components/sk_pills.dart';
+import 'package:obtainium/providers/sk_ui_provider.dart';
+import 'package:obtainium/sk_strings.dart';
 import 'package:obtainium/components/generated_form_renderer.dart';
 import 'package:obtainium/components/ui_widgets.dart';
 import 'package:obtainium/theme.dart';
@@ -66,6 +70,20 @@ class AppsPageState extends State<AppsPage> {
   bool _selectionPruneScheduled = false;
 
   final TextEditingController searchController = TextEditingController();
+
+  // Fork: the filter head (lib/components/sk_filters.dart).
+  late final SkFilterLayout _filterLayout = SkFilterLayout(
+    screen: 'apps',
+    defaultPins: const ['state.update', 'state.notInstalled'],
+    onChanged: () {
+      if (mounted) setState(() {});
+    },
+  );
+  final TextEditingController _authorController = TextEditingController();
+  final TextEditingController _idController = TextEditingController();
+
+  /// The typed filter whose field is open under the group lines.
+  String? _typedOpen;
   final ScrollController scrollController = ScrollController();
   final GlobalKey<RefreshIndicatorState> refreshIndicatorKey =
       GlobalKey<RefreshIndicatorState>();
@@ -98,6 +116,8 @@ class AppsPageState extends State<AppsPage> {
     _searchDebounce?.cancel();
     scrollController.dispose();
     searchController.dispose();
+    _authorController.dispose();
+    _idController.dispose();
     super.dispose();
   }
 
@@ -368,132 +388,6 @@ class AppsPageState extends State<AppsPage> {
     });
   }
 
-  Future<void> showFilterDialog(BuildContext context) async {
-    var pendingCategories = {...filter.categoryFilter};
-    Map<String, dynamic> values = {};
-    final result = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (BuildContext ctx) {
-        final vals = filter.toFormValuesMap();
-        return TvInitialFocus(
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      tr('filterApps'),
-                      style: Theme.of(ctx).textTheme.titleLarge,
-                    ),
-                    const SizedBox(height: 16),
-                    GeneratedForm(
-                      tileMode: true,
-                      items: [
-                        [
-                          GeneratedFormTextField(
-                            'appName',
-                            label: tr('appName'),
-                            required: false,
-                            value: vals['appName'],
-                          ),
-                        ],
-                        [
-                          GeneratedFormTextField(
-                            'author',
-                            label: tr('author'),
-                            required: false,
-                            value: vals['author'],
-                          ),
-                        ],
-                        [
-                          GeneratedFormTextField(
-                            'appId',
-                            label: tr('appId'),
-                            required: false,
-                            value: vals['appId'],
-                          ),
-                        ],
-                        [
-                          GeneratedFormSwitch(
-                            'upToDateApps',
-                            label: tr('upToDateApps'),
-                            value: vals['upToDateApps'],
-                          ),
-                        ],
-                        [
-                          GeneratedFormSwitch(
-                            'nonInstalledApps',
-                            label: tr('nonInstalledApps'),
-                            value: vals['nonInstalledApps'],
-                          ),
-                        ],
-                        [
-                          GeneratedFormDropdown(
-                            'sourceFilter',
-                            label: tr('appSource'),
-                            value: filter.sourceFilter,
-                            [
-                              MapEntry('', tr('none')),
-                              ...ctx.read<SourceProvider>().sources.map(
-                                (e) => MapEntry(e.sourceIdentifier, e.name),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                      onValueChanges: (v, valid, isBuilding) {
-                        values = v;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    CategorySelector(
-                      selected: filter.categoryFilter,
-                      allowCreate: false,
-                      onChanged: (categories) {
-                        pendingCategories = categories;
-                      },
-                    ),
-                    const SizedBox(height: 24),
-                    Row(
-                      children: [
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () => Navigator.of(ctx).pop(false),
-                          child: Text(tr('cancel')),
-                        ),
-                        const SizedBox(width: AppSpacings.elementGap),
-                        FilledButton(
-                          onPressed: () => Navigator.of(ctx).pop(true),
-                          child: Text(tr('continue')),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-    if (result == true) {
-      _searchDebounce?.cancel();
-      filter.setFormValuesFromMap(values);
-      filter.categoryFilter = pendingCategories;
-      // Keep the search bar in sync with the name filter the dialog just set,
-      // otherwise it shows stale text and the next keystroke overwrites it.
-      if (searchController.text != filter.nameFilter) {
-        searchController.text = filter.nameFilter;
-      }
-      if (mounted) setState(() {});
-    }
-  }
-
   void onSearchChanged(String value) {
     _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 300), () {
@@ -502,11 +396,38 @@ class AppsPageState extends State<AppsPage> {
     });
   }
 
+  /// Fork: the ✕ beside the count, and "Clear" in the fold-under — every
+  /// filter off, the search emptied, the sort order back to its default.
   void clearSearchAndFilter() {
     _searchDebounce?.cancel();
     filter = AppsFilter();
     searchController.clear();
+    _authorController.clear();
+    _idController.clear();
+    _typedOpen = null;
+    _resetSort();
     setState(() {});
+  }
+
+  void _resetSort() {
+    if (settingsProvider.sortColumn != SortColumnSettings.nameAuthor) {
+      settingsProvider.sortColumn = SortColumnSettings.nameAuthor;
+    }
+    if (settingsProvider.sortOrder != SortOrderSettings.ascending) {
+      settingsProvider.sortOrder = SortOrderSettings.ascending;
+    }
+  }
+
+  void _onTypedChanged(String which, String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (which == 'author') {
+        filter.authorFilter = value;
+      } else {
+        filter.idFilter = value;
+      }
+      if (mounted) setState(() {});
+    });
   }
 
   Future<void> Function() launchCategorizeDialogCallback(
@@ -909,6 +830,8 @@ class AppsPageState extends State<AppsPage> {
     AppsProvider appsProvider,
   ) {
     return AppListRowCard(
+      hasUpdate:
+          skAppState(listedApps[index], settingsProvider) == SkAppState.update,
       child: _buildTile(
         index,
         context,
@@ -965,38 +888,6 @@ class AppsPageState extends State<AppsPage> {
     );
   }
 
-  Widget _getSelectAllButton(
-    BuildContext context,
-    List<AppInMemory> listedApps,
-  ) {
-    final selecting = selectedAppIds.isEmpty;
-    final count = selecting ? listedApps.length : selectedAppIds.length;
-    void toggle() {
-      if (selecting) {
-        selectThese(listedApps.map((e) => e.app).toList());
-      } else {
-        clearSelected();
-      }
-    }
-
-    return Semantics(
-      container: true,
-      button: true,
-      label: '${selecting ? tr('selectAll') : tr('deselectAll')} ($count)',
-      excludeSemantics: true,
-      onTap: toggle,
-      child: TextButton.icon(
-        style: const ButtonStyle(visualDensity: VisualDensity.compact),
-        onPressed: toggle,
-        icon: Icon(
-          selecting ? Icons.select_all_outlined : Icons.deselect_outlined,
-          color: Theme.of(context).colorScheme.primary,
-        ),
-        label: Text(count.toString()),
-      ),
-    );
-  }
-
   Widget _getDisplayedList(
     BuildContext context,
     List<AppInMemory> listedApps,
@@ -1044,50 +935,413 @@ class AppsPageState extends State<AppsPage> {
           );
   }
 
-  Widget _getSearchBarSliver(
+  /// Fork: the head of the list, in the one look of every list that is
+  /// narrowed — the search field with the count, the share bar of the three
+  /// states, the filter row (pinned at the top with the search field), and
+  /// the fold-under, which scrolls away with the list.
+  List<Widget> _getFilterHeadSlivers(
     BuildContext context,
     SettingsProvider settingsProvider,
+    List<AppInMemory> allApps,
     List<AppInMemory> listedApps,
   ) {
-    final isFilterOff = filter.isIdenticalTo(neutralFilter, settingsProvider);
-    final trailing = <Widget>[
-      _getSelectAllButton(context, listedApps),
-      if (!isFilterOff)
-        IconButton(
-          tooltip: '${tr('filter')} - ${tr('remove')}',
-          onPressed: () => clearSearchAndFilter(),
-          icon: const Icon(Icons.filter_alt_off_outlined),
+    final p = SkPalette.of(context);
+    final base = p[SkRole.filterBase];
+
+    // ---- States ----
+    final counts = {for (final s in SkAppState.values) s: 0};
+    for (final a in allApps) {
+      final st = skAppState(a, settingsProvider);
+      counts[st] = counts[st]! + 1;
+    }
+    Color stateColor(SkAppState s) => switch (s) {
+      SkAppState.update => p[SkRole.filterStateUpdate],
+      SkAppState.current => p[SkRole.filterStateCurrent],
+      SkAppState.notInstalled => p[SkRole.filterStateNotInstalled],
+    };
+    IconData stateIcon(SkAppState s) => switch (s) {
+      SkAppState.update => Icons.system_update_alt_rounded,
+      SkAppState.current => Icons.check_circle_outline_rounded,
+      SkAppState.notInstalled => Icons.radio_button_unchecked_rounded,
+    };
+    String stateLabel(SkAppState s) => switch (s) {
+      SkAppState.update => SkStr.stateUpdate.t,
+      SkAppState.current => SkStr.stateCurrent.t,
+      SkAppState.notInstalled => SkStr.stateNotInstalled.t,
+    };
+    void chooseState(SkAppState? s) => setState(() => filter.state = s);
+
+    // ---- Categories and sources, with their counts ----
+    final catCounts = <String, int>{};
+    final srcCounts = <String, int>{};
+    for (final a in allApps) {
+      for (final c in a.app.categories) {
+        catCounts[c] = (catCounts[c] ?? 0) + 1;
+      }
+      final src = a.sourceType;
+      if (src != null && src.isNotEmpty) {
+        srcCounts[src] = (srcCounts[src] ?? 0) + 1;
+      }
+    }
+    final categories = settingsProvider.categories.keys.toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    final sourceNames = {
+      for (final s in context.read<SourceProvider>().sources)
+        s.sourceIdentifier: s.name,
+    };
+    final sources = srcCounts.keys.toList()
+      ..sort(
+        (a, b) => (sourceNames[a] ?? a).toLowerCase().compareTo(
+          (sourceNames[b] ?? b).toLowerCase(),
         ),
-      IconButton(
-        tooltip: tr('filterApps'),
-        onPressed: () => showFilterDialog(context),
-        icon: const Icon(Icons.filter_list_rounded),
+      );
+
+    // ---- Sort ----
+    final sortColumn = settingsProvider.sortColumn;
+    final ascending = settingsProvider.sortOrder == SortOrderSettings.ascending;
+    final sortIsDefault =
+        sortColumn == SortColumnSettings.nameAuthor && ascending;
+    String sortLabel(SortColumnSettings c) => switch (c) {
+      SortColumnSettings.authorName => tr('authorName'),
+      SortColumnSettings.nameAuthor => tr('nameAuthor'),
+      SortColumnSettings.added => tr('asAdded'),
+      SortColumnSettings.releaseDate => tr('releaseDate'),
+    };
+    final arrow = ascending ? ' ↑' : ' ↓';
+
+    final catColor = p[SkRole.filterGroupCategory];
+    final srcColor = p[SkRole.filterGroupSource];
+    final typedColor = p[SkRole.filterGroupTyped];
+    final groups = <SkFilterGroupData>[
+      SkFilterGroupData(
+        id: 'state',
+        icon: Icons.grid_view_rounded,
+        label: SkStr.groupState.t,
+        color: base,
+        fixedFirst: true,
+        chips: [
+          SkFilterChipData(
+            id: 'state.all',
+            icon: Icons.grid_view_rounded,
+            label: SkStr.stateAll.t,
+            color: base,
+            on: filter.state == null,
+            count: allApps.length,
+            fixed: true,
+            onTap: () => chooseState(null),
+            explain: SkStr.explainStateAll.t,
+          ),
+          for (final st in SkAppState.values)
+            SkFilterChipData(
+              id: 'state.${st.name}',
+              icon: stateIcon(st),
+              label: stateLabel(st),
+              color: stateColor(st),
+              on: filter.state == st,
+              count: counts[st],
+              onTap: () => chooseState(filter.state == st ? null : st),
+              explain: SkStr.explainState.t,
+            ),
+        ],
+      ),
+      if (categories.isNotEmpty)
+        SkFilterGroupData(
+          id: 'category',
+          icon: Icons.label_outline_rounded,
+          label: SkStr.groupCategory.t,
+          color: catColor,
+          chips: [
+            for (final c in categories)
+              SkFilterChipData(
+                id: 'category.$c',
+                icon: Icons.label_outline_rounded,
+                label: c,
+                color: catColor,
+                on: filter.categoryFilter.contains(c),
+                count: catCounts[c] ?? 0,
+                onTap: () => setState(() {
+                  final next = {...filter.categoryFilter};
+                  if (!next.remove(c)) next.add(c);
+                  filter.categoryFilter = next;
+                }),
+                explain: SkStr.explainCategory.t,
+              ),
+          ],
+        ),
+      if (sources.isNotEmpty)
+        SkFilterGroupData(
+          id: 'source',
+          icon: Icons.public_rounded,
+          label: SkStr.groupSource.t,
+          color: srcColor,
+          chips: [
+            for (final src in sources)
+              SkFilterChipData(
+                id: 'source.$src',
+                icon: Icons.public_rounded,
+                label: sourceNames[src] ?? src,
+                color: srcColor,
+                on: filter.sourceFilter == src,
+                count: srcCounts[src],
+                onTap: () => setState(
+                  () => filter.sourceFilter = filter.sourceFilter == src
+                      ? ''
+                      : src,
+                ),
+                explain: SkStr.explainSource.t,
+              ),
+          ],
+        ),
+      SkFilterGroupData(
+        id: 'typed',
+        icon: Icons.keyboard_outlined,
+        label: SkStr.groupTyped.t,
+        color: typedColor,
+        chips: [
+          for (final (key, label, value) in [
+            ('author', tr('author'), filter.authorFilter),
+            ('appId', tr('appId'), filter.idFilter),
+          ])
+            SkFilterChipData(
+              id: 'typed.$key',
+              icon: key == 'author'
+                  ? Icons.person_outline_rounded
+                  : Icons.tag_rounded,
+              label: label,
+              color: typedColor,
+              on: value.isNotEmpty || _typedOpen == key,
+              onTap: () =>
+                  setState(() => _typedOpen = _typedOpen == key ? null : key),
+              explain: SkStr.explainTyped.f([label]),
+            ),
+        ],
+      ),
+      SkFilterGroupData(
+        id: 'sort',
+        icon: Icons.sort_rounded,
+        label: SkStr.groupSort.t,
+        color: base,
+        fixedLast: true,
+        chips: [
+          for (final c in const [
+            SortColumnSettings.nameAuthor,
+            SortColumnSettings.authorName,
+            SortColumnSettings.added,
+            SortColumnSettings.releaseDate,
+          ])
+            SkFilterChipData(
+              id: 'sort.${c.name}',
+              icon: Icons.sort_rounded,
+              label: sortColumn == c ? '${sortLabel(c)}$arrow' : sortLabel(c),
+              color: base,
+              on: sortColumn == c,
+              onTap: () {
+                if (sortColumn == c) {
+                  settingsProvider.sortOrder = ascending
+                      ? SortOrderSettings.descending
+                      : SortOrderSettings.ascending;
+                } else {
+                  settingsProvider.sortColumn = c;
+                }
+              },
+              explain: SkStr.explainSort.t,
+            ),
+        ],
       ),
     ];
-    return SliverToBoxAdapter(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(2, 0, 2, 8),
-        child: settingsProvider.isTV
-            ? _TVSearchBar(
-                controller: searchController,
-                onChanged: onSearchChanged,
-                trailing: trailing,
-                hintText: tr('search'),
-              )
-            : SearchBar(
-                controller: searchController,
-                hintText: tr('search'),
-                padding: const WidgetStatePropertyAll(
-                  AppPaddings.pageHorizontal,
-                ),
-                leading: const Icon(Icons.search_rounded),
-                trailing: trailing,
-                onChanged: (value) {
-                  onSearchChanged(value);
-                },
-              ),
+
+    // ---- What is on ----
+    final tokens = <SkFilterToken>[
+      if (filter.state case final st?)
+        SkFilterToken(
+          id: 'state',
+          icon: stateIcon(st),
+          label: stateLabel(st),
+          color: stateColor(st),
+          onRemove: () => chooseState(null),
+        ),
+      for (final c in filter.categoryFilter)
+        SkFilterToken(
+          id: 'category.$c',
+          icon: Icons.label_outline_rounded,
+          label: c,
+          color: catColor,
+          onRemove: () => setState(
+            () => filter.categoryFilter = {...filter.categoryFilter}..remove(c),
+          ),
+        ),
+      if (filter.sourceFilter.isNotEmpty)
+        SkFilterToken(
+          id: 'source',
+          icon: Icons.public_rounded,
+          label: sourceNames[filter.sourceFilter] ?? filter.sourceFilter,
+          color: srcColor,
+          onRemove: () => setState(() => filter.sourceFilter = ''),
+        ),
+      if (filter.authorFilter.isNotEmpty)
+        SkFilterToken(
+          id: 'typed.author',
+          icon: Icons.person_outline_rounded,
+          label: SkStr.typedToken.f([tr('author'), filter.authorFilter]),
+          color: typedColor,
+          onRemove: () => setState(() {
+            filter.authorFilter = '';
+            _authorController.clear();
+          }),
+        ),
+      if (filter.idFilter.isNotEmpty)
+        SkFilterToken(
+          id: 'typed.appId',
+          icon: Icons.tag_rounded,
+          label: SkStr.typedToken.f([tr('appId'), filter.idFilter]),
+          color: typedColor,
+          onRemove: () => setState(() {
+            filter.idFilter = '';
+            _idController.clear();
+          }),
+        ),
+      if (!sortIsDefault)
+        SkFilterToken(
+          id: 'sort',
+          icon: Icons.sort_rounded,
+          label: SkStr.sortToken.f(['${sortLabel(sortColumn)}$arrow']),
+          color: base,
+          onRemove: _resetSort,
+        ),
+    ];
+    final onCount = tokens.length + (filter.sisterOnly ? 1 : 0);
+    final anythingOn = onCount > 0 || searchController.text.isNotEmpty;
+
+    // ---- The search field: count, ✕, ⋮ ----
+    final selecting = selectedAppIds.isEmpty;
+    final trailing = <Widget>[
+      SkFilterCount(
+        found: listedApps.length,
+        total: allApps.length,
+        onClearAll: anythingOn ? clearSearchAndFilter : null,
       ),
-    );
+      PopupMenuButton<void>(
+        icon: const Icon(Icons.more_vert_rounded),
+        itemBuilder: (_) => [
+          SkMenuItem<void>(
+            label: selecting
+                ? '${tr('selectAll')} (${listedApps.length})'
+                : '${tr('deselectAll')} (${selectedAppIds.length})',
+            icon: selecting
+                ? Icons.select_all_outlined
+                : Icons.deselect_outlined,
+            onTap: () {
+              if (selecting) {
+                selectThese(listedApps.map((e) => e.app).toList());
+              } else {
+                clearSelected();
+              }
+            },
+          ),
+        ],
+      ),
+    ];
+    final search = settingsProvider.isTV
+        ? _TVSearchBar(
+            controller: searchController,
+            onChanged: onSearchChanged,
+            trailing: trailing,
+            hintText: tr('search'),
+          )
+        : SearchBar(
+            controller: searchController,
+            hintText: tr('search'),
+            padding: const WidgetStatePropertyAll(AppPaddings.pageHorizontal),
+            leading: const Icon(Icons.search_rounded),
+            trailing: trailing,
+            onChanged: onSearchChanged,
+          );
+
+    // ---- The typed field, under the group lines ----
+    Widget? typedPanel;
+    final typed = _typedOpen;
+    if (typed != null) {
+      final controller = typed == 'author' ? _authorController : _idController;
+      typedPanel = Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(
+            isDense: true,
+            labelText: typed == 'author' ? tr('author') : tr('appId'),
+            prefixIcon: Icon(
+              typed == 'author'
+                  ? Icons.person_outline_rounded
+                  : Icons.tag_rounded,
+              color: typedColor,
+            ),
+            suffixIcon: IconButton(
+              icon: const Icon(Icons.close_rounded),
+              onPressed: () {
+                controller.clear();
+                _onTypedChanged(typed, '');
+              },
+            ),
+          ),
+          onChanged: (v) => _onTypedChanged(typed, v),
+        ),
+      );
+    }
+
+    final open = _filterLayout.isOpen(context);
+    return [
+      PinnedHeaderSliver(
+        child: ColoredBox(
+          color: Theme.of(context).colorScheme.surface,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(2, 0, 2, 4),
+                child: search,
+              ),
+              SkShareBar(
+                segments: [
+                  for (final st in SkAppState.values)
+                    SkShareSegment(
+                      id: st.name,
+                      icon: stateIcon(st),
+                      label: stateLabel(st),
+                      color: stateColor(st),
+                      count: counts[st]!,
+                    ),
+                ],
+                chosen: filter.state?.name,
+                onChoose: (id) => chooseState(
+                  id == null ? null : SkAppState.values.byName(id),
+                ),
+              ),
+              SkFilterRow(
+                layout: _filterLayout,
+                tokens: tokens,
+                groups: groups,
+                onCount: onCount,
+                open: open,
+                onFold: () => _filterLayout.setOpen(context, !open),
+                sisterOn: filter.sisterOnly,
+                onSister: () =>
+                    setState(() => filter.sisterOnly = !filter.sisterOnly),
+              ),
+            ],
+          ),
+        ),
+      ),
+      if (open)
+        SliverToBoxAdapter(
+          child: SkFoldUnder(
+            layout: _filterLayout,
+            groups: groups,
+            onClear: clearSearchAndFilter,
+            panel: typedPanel,
+          ),
+        ),
+    ];
   }
 
   Widget _getUpdateBannerSliver(
@@ -1382,7 +1636,12 @@ class AppsPageState extends State<AppsPage> {
                     ],
                   ),
                   if (appsProvider.apps.isNotEmpty)
-                    _getSearchBarSliver(context, settingsProvider, listedApps),
+                    ..._getFilterHeadSlivers(
+                      context,
+                      settingsProvider,
+                      apps,
+                      listedApps,
+                    ),
                   if (appsProvider.apps.isNotEmpty)
                     _getUpdateBannerSliver(
                       context,
