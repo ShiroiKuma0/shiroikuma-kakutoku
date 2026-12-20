@@ -5,10 +5,13 @@ first. Upstream keeps no changelog file — its own notes live in the GitHub rel
 this file is the whole changelog. Should upstream add a changelog file, it stays upstream’s and
 is never touched.
 
-## Unreleased
+## 1.7.6+000 — 2026-12-20
 
 ### 白い熊 獲得
-Base: upstream Obtainium **1.7.6**, fork `versionCode` `23630017` (build `1.7.6+000`).
+Base: upstream Obtainium **1.7.6**, fork `versionCode` `23630017`.
+
+**Download:** `shiroikuma-kakutoku_1.7.6+000_arm64-v8a.apk` — the signed release build for
+arm64 phones.
 
 - **Rebased onto upstream 1.7.6.** Everything of ours is kept and now works together with
   upstream’s new version settings: the linked-app picker, the prefilled title, “Save changes” and

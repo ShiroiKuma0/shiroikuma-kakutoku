@@ -15,7 +15,7 @@ trusted, and a tightened edge-to-edge main screen.
 
 Installs **side-by-side** with Obtainium (app id `shiroikuma.kakutoku`).
 
-**📥 Latest release: [`1.7.5+016`](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases)
+**📥 Latest release: [`1.7.6+000`](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kakutoku/releases)
 
 </div>
 
@@ -126,8 +126,10 @@ in the app shows them either way.
 **App language** is the first section of the UI page. Its list is short on purpose: System
 default, 日本語, English, and only the languages the app is really translated into. 日本語 and
 English are pinned pills; the rest scroll in a framed box, each row with a flag, its name in its
-own language, its country and its tag, and the current one in a thick pill. The whole
-fork layer is translated into Japanese, down to the name of every colour role.
+own language, its country and its tag, and the current one in a thick pill. The list is
+measured again at every upstream sync: a language is listed while four fifths or more of its
+strings are translated. The whole fork layer is translated into Japanese, down to the name of
+every colour role, and so is every upstream string that upstream’s Japanese leaves in English.
 
 ## 📦 Category Export / Import
 The Export / Import section of the UI page backs up **everything** by category — **Sources (tracked apps)
