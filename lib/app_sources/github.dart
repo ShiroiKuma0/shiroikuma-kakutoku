@@ -37,9 +37,21 @@ bool isReleaseExcluded(
   dynamic release, {
   required bool includePrereleases,
   required bool includeDrafts,
-}) =>
-    (!includePrereleases && release['prerelease'] == true) ||
-    (!includeDrafts && release['draft'] == true);
+  RegExp? tagRegex,
+}) {
+  if (!includeDrafts && release['draft'] == true) return true;
+  // Fork: when the entry names the shape of its release tags, the tag alone
+  // decides what is a release, and GitHub's pre-release flag is ignored both
+  // ways. Some upstreams set that flag by hand and get it wrong: Keepass2Android
+  // flagged its real release v1.16-r1 as a pre-release, while its
+  // v1.17-pre0-s3 pre-release carries the flag — a `^v\d+\.\d+-r\d+$`
+  // pattern keeps the first and drops the second, which no flag setting does.
+  if (tagRegex != null) {
+    final tag = (release['tag_name'] ?? release['name'] ?? '').toString();
+    return !tagRegex.hasMatch(tag.trim());
+  }
+  return !includePrereleases && release['prerelease'] == true;
+}
 
 class GitHub extends AppSource {
   static const int _fallbackCacheSeconds = 3600;
@@ -170,6 +182,20 @@ class GitHub extends AppSource {
         'includeDrafts',
         label: tr('includeDrafts'),
         value: false,
+      ),
+    ],
+    // Fork: see [isReleaseExcluded] — a set pattern overrides the pre-release
+    // switch above.
+    [
+      GeneratedFormTextField(
+        'releaseTagRegEx',
+        label: tr('releaseTagRegEx'),
+        required: false,
+        additionalValidators: [
+          (value) {
+            return regExValidator(value);
+          },
+        ],
       ),
     ],
     [
@@ -730,6 +756,11 @@ class GitHub extends AppSource {
     var releaseSkipped = 0;
     var userFilteredOut = 0;
     final titleRegex = regexFilter != null ? RegExp(regexFilter) : null;
+    final String? tagPattern =
+        (additionalSettings['releaseTagRegEx'] as String?)?.trim();
+    final tagRegex = tagPattern != null && tagPattern.isNotEmpty
+        ? RegExp(tagPattern)
+        : null;
     final notesRegex = regexNotesFilter != null
         ? RegExp(regexNotesFilter)
         : null;
@@ -743,6 +774,7 @@ class GitHub extends AppSource {
         releases[i],
         includePrereleases: includePrereleases,
         includeDrafts: additionalSettings['includeDrafts'] == true,
+        tagRegex: tagRegex,
       )) {
         releaseSkipped++;
         continue;

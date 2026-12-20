@@ -293,6 +293,7 @@
     "rebuildToUpdateExplanation": "This entry is compared against {}, which you build yourself, so 白い熊 獲得 cannot install this update for you.\n\nUpstream now stands at {}. Rebase that fork's repo onto it, build the APK and install it — the entry clears itself as soon as the new build is on the phone.",
     "rebuildToUpdateShort": "Rebase & build",
     "refreshFromUpstream": "Refresh from upstream",
+    "releaseTagRegEx": "Only tags matching this RegEx are releases (overrides the pre-release flag)",
     "removeButtonColour": "Remove button colour",
     "removeButtonTextColour": "Remove button text colour",
     "saveChanges": "Save changes",

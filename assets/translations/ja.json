@@ -279,6 +279,7 @@
     "rebuildToUpdateExplanation": "この項目は自分でビルドしている {} と比較しているため、白い熊 獲得がこのアップデートをインストールすることはできません。\n\n上流は現在 {} です。フォークのリポジトリをそこへリベースし、APK をビルドしてインストールしてください。新しいビルドが端末に入ると、この項目は自動的に最新の状態になります。",
     "rebuildToUpdateShort": "リベースしてビルド",
     "refreshFromUpstream": "上流から更新",
+    "releaseTagRegEx": "この正規表現に合うタグだけをリリースとみなす（プレリリースの指定より優先）",
     "removeButtonColour": "削除ボタンの色",
     "removeButtonTextColour": "削除ボタンの文字色",
     "saveChanges": "変更を保存",

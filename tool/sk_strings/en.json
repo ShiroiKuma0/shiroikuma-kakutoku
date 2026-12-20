@@ -12,6 +12,7 @@
     "pickInstalledApp": "Pick an installed app",
     "queued": "Queued",
     "rebuildToUpdate": "Rebase and build to update",
+    "releaseTagRegEx": "Only tags matching this RegEx are releases (overrides the pre-release flag)",
     "rebuildToUpdateShort": "Rebase & build",
     "rebuildToUpdateExplanation": "This entry is compared against {}, which you build yourself, so 白い熊 獲得 cannot install this update for you.\n\nUpstream now stands at {}. Rebase that fork's repo onto it, build the APK and install it — the entry clears itself as soon as the new build is on the phone.",
     "refreshFromUpstream": "Refresh from upstream",
