@@ -48,6 +48,7 @@ import 'package:obtainium/custom_errors.dart';
 import 'package:obtainium/models/app.dart';
 import 'package:obtainium/models/typed_settings.dart';
 import 'package:obtainium/providers/settings_provider.dart';
+import 'package:obtainium/providers/sk_linked_version.dart';
 import 'package:obtainium/services/apk_filter_service.dart';
 import 'package:obtainium/services/version_service.dart';
 import 'package:obtainium/utils/min_update_age.dart';
@@ -250,7 +251,7 @@ class SourceProvider {
     bool inferAppIdIfOptional = false,
   }) async {
     additionalSettings = Map<String, dynamic>.from(additionalSettings);
-    if (trackOnlyOverride || source.enforceTrackOnly) {
+    if (trackOnlyOverride || source.enforceTrackOnlyFor(additionalSettings)) {
       additionalSettings['trackOnly'] = true;
     }
     final trackOnly = additionalSettings['trackOnly'] == true;
@@ -308,6 +309,9 @@ class SourceProvider {
         apk = apk.copyWith(version: extractedVersion);
       }
     }
+    apk = apk.copyWith(
+      version: skBorrowPinBase(apk.version, currentApp?.installedVersion),
+    );
     apk = apk.copyWith(
       apkUrls: filterApks(
         apk.apkUrls,

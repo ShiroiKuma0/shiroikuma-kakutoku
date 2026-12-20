@@ -13,6 +13,7 @@ import 'package:obtainium/pages/apps.dart';
 import 'package:obtainium/providers/apps_provider.dart';
 import 'package:obtainium/providers/notifications_provider.dart';
 import 'package:obtainium/providers/settings_provider.dart';
+import 'package:obtainium/providers/sk_ui_provider.dart';
 import 'package:obtainium/providers/source_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -145,6 +146,8 @@ void main() {
             value: _FakeNotificationsProvider(),
           ),
           Provider<SourceProvider>.value(value: SourceProvider()),
+          // Fork: the apps page reads the 白い熊 獲得 UI knobs.
+          ChangeNotifierProvider<SkUiProvider>(create: (_) => SkUiProvider()),
         ],
         child: MaterialApp(
           home: AppsPage(

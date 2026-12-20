@@ -57,3 +57,8 @@ node_modules/
 
 # FVM Version Cache
 .fvm/
+# shiroikuma fork
+.claude/settings.local.json
+
+# shiroikuma-kakutoku fork: the signing file (passwords) — never committed.
+keystore.properties

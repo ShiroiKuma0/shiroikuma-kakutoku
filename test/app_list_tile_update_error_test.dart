@@ -29,6 +29,10 @@ class _FakeAppsProvider extends ChangeNotifier implements AppsProvider {
   @override
   Map<String, AppInMemory> get apps => {app.app.id: app};
 
+  // Fork: the list's update button asks per app whether it is under way.
+  @override
+  bool isAppObtaining(String appId) => false;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

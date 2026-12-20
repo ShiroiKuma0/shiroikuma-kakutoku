@@ -35,6 +35,8 @@ import java.security.cert.X509Certificate
 class MainActivity : FlutterActivity() {
     private companion object {
         const val EXTERNAL_INSTALL_CHANNEL = "dev.imranr.obtainium/external_install"
+        // shiroikuma-kakutoku fork channel (app restart for the import flow).
+        const val SK_CHANNEL = "dev.imranr.obtainium/sk"
         const val DOCUMENT_TREE_CHANNEL = "dev.imranr.obtainium/document_tree"
         const val CERTIFICATE_CHANNEL = "dev.imranr.obtainium/certificate"
         const val WEB_VIEW_THEME_CHANNEL = "dev.imranr.obtainium/web_view_theme"
@@ -219,6 +221,40 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+        // shiroikuma-kakutoku fork: app restart for the 白い熊 獲得 UI
+        // import flow ("Restart now" after a category import).
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            SK_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "restartApp" -> {
+                    packageManager.getLaunchIntentForPackage(packageName)?.let {
+                        startActivity(Intent.makeRestartActivityTask(it.component))
+                    }
+                    result.success(true)
+                    Runtime.getRuntime().exit(0)
+                }
+                // Fork: label and icon of a linked build that is hidden on
+                // this device (see lib/providers/sk_hidden_package.dart).
+                "hiddenAppLabel", "hiddenAppIcon" -> {
+                    val name = call.argument<String>("packageName")
+                    if (name.isNullOrEmpty()) {
+                        result.error("BAD_ARGS", "Missing package name", null)
+                    } else {
+                        val wantsIcon = call.method == "hiddenAppIcon"
+                        runOffThread<Any?>(
+                            work = {
+                                if (wantsIcon) hiddenAppIcon(name) else hiddenAppLabel(name)
+                            },
+                            onSuccess = { result.success(it) },
+                            onError = { result.success(null) },
+                        )
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             CERTIFICATE_CHANNEL,
@@ -294,6 +330,7 @@ class MainActivity : FlutterActivity() {
                             onError = { result.error("DELETE_FAILED", it.message, null) },
                         )
                     }
+
                 }
                 else -> result.notImplemented()
             }
@@ -469,6 +506,43 @@ class MainActivity : FlutterActivity() {
     }
 
     /** Runs [work] off the UI thread and reports through [onSuccess]/[onError]. */
+    /** A package that is installed for this user, hidden or not; else null. */
+    private fun installedEvenIfHidden(name: String): android.content.pm.ApplicationInfo? {
+        val info = try {
+            @Suppress("DEPRECATION")
+            packageManager.getApplicationInfo(
+                name,
+                android.content.pm.PackageManager.MATCH_UNINSTALLED_PACKAGES,
+            )
+        } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+            return null
+        }
+        val installed = info.flags and android.content.pm.ApplicationInfo.FLAG_INSTALLED != 0
+        return if (installed) info else null
+    }
+
+    private fun hiddenAppLabel(name: String): String? =
+        installedEvenIfHidden(name)?.let { packageManager.getApplicationLabel(it).toString() }
+
+    private fun hiddenAppIcon(name: String): ByteArray? {
+        val info = installedEvenIfHidden(name) ?: return null
+        val drawable = packageManager.getApplicationIcon(info)
+        val width = drawable.intrinsicWidth.takeIf { it > 0 } ?: 192
+        val height = drawable.intrinsicHeight.takeIf { it > 0 } ?: 192
+        val bitmap = android.graphics.Bitmap.createBitmap(
+            width,
+            height,
+            android.graphics.Bitmap.Config.ARGB_8888,
+        )
+        val canvas = android.graphics.Canvas(bitmap)
+        drawable.setBounds(0, 0, width, height)
+        drawable.draw(canvas)
+        val out = java.io.ByteArrayOutputStream()
+        bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+        bitmap.recycle()
+        return out.toByteArray()
+    }
+
     private fun <T> runOffThread(
         work: () -> T,
         onSuccess: (T) -> Unit,

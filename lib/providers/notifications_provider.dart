@@ -6,12 +6,13 @@ import 'dart:isolate';
 import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:obtainium/sk_material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:obtainium/main.dart';
 import 'package:obtainium/utils/format_utils.dart' show formatDownloadSize;
 import 'package:obtainium/utils/nav_helper.dart';
 import 'package:obtainium/providers/settings_provider.dart';
+import 'package:obtainium/providers/sk_linked_version.dart';
 import 'package:obtainium/providers/source_provider.dart';
 
 /// Prefix for the download-notification Cancel action id; the app ID is appended
@@ -90,7 +91,7 @@ String _buildUpdateMessage(
 }) {
   if (updates.isEmpty) return emptyKey != null ? tr(emptyKey) : '';
   final name = updates[0].finalName;
-  final version = updates[0].latestVersion;
+  final version = skDisplayVersion(updates[0].latestVersion);
   if (updates.length == 1) {
     final args = includeVersion ? [name, version] : [name];
     return tr(singleKey, args: args);
@@ -98,6 +99,10 @@ String _buildUpdateMessage(
   final count = updates.length - 1;
   return plural(pluralKey, count, args: [name, count.toString()]);
 }
+
+/// Fork: the channel of the "Silent" update notifications
+/// ([SkUpdateNotifMode.silent]) — low importance, so no sound and no heads-up.
+const String skSilentUpdatesChannel = 'UPDATES_AVAILABLE_SILENT';
 
 class ObtainiumNotification {
   late int id;
@@ -132,7 +137,7 @@ class ObtainiumNotification {
 }
 
 class UpdateNotification extends ObtainiumNotification {
-  UpdateNotification(List<App> updates, {int? id})
+  UpdateNotification(List<App> updates, {int? id, bool silent = false})
     : super(
         id ?? updateNotificationId,
         tr('updatesAvailable'),
@@ -142,16 +147,20 @@ class UpdateNotification extends ObtainiumNotification {
           singleKey: 'xHasAnUpdate',
           pluralKey: 'xAndNMoreUpdatesAvailable',
         ),
-        'UPDATES_AVAILABLE',
-        tr('updatesAvailableNotifChannel'),
+        silent ? skSilentUpdatesChannel : 'UPDATES_AVAILABLE',
+        tr(
+          silent
+              ? 'updatesAvailableSilentNotifChannel'
+              : 'updatesAvailableNotifChannel',
+        ),
         tr('updatesAvailableNotifDescription'),
-        Importance.max,
+        silent ? Importance.low : Importance.max,
         appId: updates.length == 1 ? updates.first.id : null,
       );
 }
 
 class TrackOnlyUpdateNotification extends ObtainiumNotification {
-  TrackOnlyUpdateNotification(List<App> updates, {int? id})
+  TrackOnlyUpdateNotification(List<App> updates, {int? id, bool silent = false})
     : super(
         id ?? trackOnlyUpdateNotificationId,
         tr('trackOnlyUpdatesAvailable'),
@@ -161,10 +170,14 @@ class TrackOnlyUpdateNotification extends ObtainiumNotification {
           singleKey: 'xHasAnUpdate',
           pluralKey: 'xAndNMoreUpdatesAvailable',
         ),
-        'UPDATES_AVAILABLE',
-        tr('updatesAvailableNotifChannel'),
+        silent ? skSilentUpdatesChannel : 'UPDATES_AVAILABLE',
+        tr(
+          silent
+              ? 'updatesAvailableSilentNotifChannel'
+              : 'updatesAvailableNotifChannel',
+        ),
         tr('updatesAvailableNotifDescription'),
-        Importance.max,
+        silent ? Importance.low : Importance.max,
         appId: updates.length == 1 ? updates.first.id : null,
       );
 }

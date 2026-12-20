@@ -22,6 +22,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:obtainium/custom_errors.dart';
 import 'package:obtainium/models/app.dart';
 import 'package:obtainium/providers/settings_provider.dart';
+import 'package:obtainium/providers/sk_linked_version.dart';
 import 'package:obtainium/utils/version_normalization.dart';
 
 const String _defaultMatchGroup = '0';
@@ -404,6 +405,11 @@ String? reconcileTrackedVersion({
   return changed ? current : null;
 }
 
+/// Whether the latest version of [app] could be skipped: it would be an
+/// update if it had not been skipped already.
+bool canSkipLatestVersion(App app, SettingsProvider settingsProvider) =>
+    isAppUpdateable(app.copyWith(skippedVersion: null), settingsProvider);
+
 /// Whether [app] should be presented as having an update available: its
 /// installed version differs from its latest version, the latest version is
 /// not the one the user chose to skip, and the installed version is not
@@ -411,9 +417,11 @@ String? reconcileTrackedVersion({
 /// common non-strict standard format (see [compareVersionsNumerically]) and the
 /// "hide downgrades" setting is enabled — otherwise a downgrade is still
 /// presented as an update.
-bool canSkipLatestVersion(App app, SettingsProvider settingsProvider) =>
-    isAppUpdateable(app.copyWith(skippedVersion: null), settingsProvider);
-
+/// Fork: [skIsOutdated] owns the "is this actually a newer release?" question
+/// — bare build-variant suffixes, pushes waved through with "set as updated",
+/// commit identity for entries following an upstream head, and the
+/// linked-package "only if newer" rule all live there. It is consulted first
+/// so those rules govern every call site upstream routes through here.
 bool isAppUpdateable(App app, SettingsProvider settingsProvider) {
   final installed = app.installedVersion;
   final latest = app.latestVersion;
@@ -421,6 +429,9 @@ bool isAppUpdateable(App app, SettingsProvider settingsProvider) {
     return false;
   }
   if (app.skippedVersion != null && app.skippedVersion == latest) {
+    return false;
+  }
+  if (!skIsOutdated(app)) {
     return false;
   }
   // A pseudo-version (track-only, or no version detection) carries no real

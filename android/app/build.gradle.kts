@@ -23,7 +23,10 @@ var flutterVersionCode = localProperties.getProperty("flutter.versionCode") ?: "
 var flutterVersionName = localProperties.getProperty("flutter.versionName") ?: "1.0"
 
 val keystoreProperties = Properties()
-val keystorePropertiesFile = rootProject.file("key.properties")
+// shiroikuma-kakutoku fork: the signing file is the gitignored keystore.properties at the
+// repository root (the rule of every 白い熊 fork); upstream's android/key.properties is the fallback.
+val keystorePropertiesFile = rootProject.file("../keystore.properties").takeIf { it.exists() }
+    ?: rootProject.file("key.properties")
 val keystorePropertiesExists = keystorePropertiesFile.exists()
 if (keystorePropertiesExists) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
@@ -34,6 +37,25 @@ kotlin {
         jvmTarget.set(JvmTarget.JVM_17)
     }
 }
+
+// shiroikuma-kakutoku fork: identity + versioning from ../fork.properties (repo root).
+// VERSION_NAME tracks upstream Obtainium's version name; BUILD_NUMBER is our +N counter on it.
+// forkVersionName = "<VERSION_NAME>+<BUILD_NUMBER, 3 digits>"; the counter is zero-padded so
+// version strings and APK filenames sort in build order (+010 after +009, not before +9) — the
+// global after-build rule. forkVersionCode = FORK_VERSION_CODE, a plain number that
+// build-fork.sh raises by one with every build — never computed from upstream's code.
+val forkProperties = Properties()
+val forkPropertiesFile = rootProject.file("../fork.properties")
+if (forkPropertiesFile.exists()) {
+    forkPropertiesFile.reader(Charsets.UTF_8).use { forkProperties.load(it) }
+}
+val forkAppId = forkProperties.getProperty("APP_ID") ?: "shiroikuma.kakutoku"
+val forkBuildNumber = (forkProperties.getProperty("BUILD_NUMBER") ?: "1").toInt()
+val forkVersionName =
+    "${forkProperties.getProperty("VERSION_NAME") ?: flutterVersionName}+${"%03d".format(forkBuildNumber)}"
+val forkVersionCode =
+    (forkProperties.getProperty("FORK_VERSION_CODE")
+        ?: error("fork.properties: FORK_VERSION_CODE is missing")).trim().toInt()
 
 android {
     namespace = "dev.imranr.obtainium"
@@ -54,13 +76,13 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.imranr.obtainium"
+        applicationId = forkAppId
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = 26
         targetSdk = flutter.targetSdkVersion
-        versionCode = flutterVersionCode.toInt() + 1000
-        versionName = flutterVersionName
+        versionCode = forkVersionCode
+        versionName = forkVersionName
     }
 
     flavorDimensions += "default"
