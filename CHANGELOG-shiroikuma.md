@@ -5,6 +5,23 @@ first. Upstream keeps no changelog file — its own notes live in the GitHub rel
 this file is the whole changelog. Should upstream add a changelog file, it stays upstream’s and
 is never touched.
 
+## 1.7.6+001 — 2026-12-20
+
+### 白い熊 獲得
+Base: upstream Obtainium **1.7.6**, fork `versionCode` `23630018`.
+
+**Download:** `shiroikuma-kakutoku_1.7.6+001_arm64-v8a.apk` — the signed release build for
+arm64 phones.
+
+- **Releases can be chosen by the shape of their tag.** A GitHub entry has a new option, “Only
+  tags matching this RegEx are releases (overrides the pre-release flag)”. When it is set, the
+  tag alone decides what counts as a release, and GitHub’s pre-release flag is ignored both
+  ways: a real release that upstream wrongly flagged as a pre-release is kept, and a
+  pre-release is dropped even with “Include prereleases” on. Drafts are still skipped. Made for
+  Keepass2Android (白い熊 鍵暗号), which flagged its release v1.16-r1 as a pre-release and whose
+  pre-release v1.17-pre0-s3 then showed as a false update; there the pattern is
+  `^v\d+\.\d+-r\d+$`. The option is translated into Japanese.
+
 ## 1.7.6+000 — 2026-12-20
 
 ### 白い熊 獲得
