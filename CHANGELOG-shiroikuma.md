@@ -5,6 +5,22 @@ first. Upstream keeps no changelog file — its own notes live in the GitHub rel
 this file is the whole changelog. Should upstream add a changelog file, it stays upstream’s and
 is never touched.
 
+## 1.7.6+002 — 2026-12-26
+
+### 白い熊 獲得
+Base: upstream Obtainium **1.7.6**, fork `versionCode` `23630019`.
+
+**Download:** `shiroikuma-kakutoku_1.7.6+002_arm64-v8a.apk` — the signed release build for
+arm64 phones.
+
+- **A Huawei build with the suffix “-hw” counts as the release it was built from.** microG’s
+  Huawei variant reports itself as `0.3.19.252432-hw` while the GitHub release is
+  `0.3.19.252432`; the “hw” was read as part of the version, so the two never matched, version
+  detection was switched off for the entry, and an update stayed shown after microG had been
+  updated. “hw” is now a packaging word like “nogms” or “debug”: on the next check the entry
+  takes the latest version as installed. A real update (0.3.18…-hw installed, 0.3.19… out) is
+  still shown.
+
 ## 1.7.6+001 — 2026-12-20
 
 ### 白い熊 獲得
