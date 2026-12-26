@@ -135,6 +135,30 @@ void main() {
       );
     });
 
+    test('installed may carry the Huawei build suffix -hw', () {
+      expect(
+        installedMatchesRemote(
+          installed: '0.3.19.252432-hw',
+          remote: '0.3.19.252432',
+        ),
+        isTrue,
+      );
+      expect(
+        installedMatchesRemote(
+          installed: '0.3.19.252432-hw',
+          remote: 'v0.3.19.252432',
+        ),
+        isTrue,
+      );
+      expect(
+        installedMatchesRemote(
+          installed: '0.3.18.252432-hw',
+          remote: '0.3.19.252432',
+        ),
+        isFalse,
+      );
+    });
+
     test('remote packaging words must also be on the installed side', () {
       expect(
         installedMatchesRemote(installed: '1.6.15', remote: '1.6.15-debug'),

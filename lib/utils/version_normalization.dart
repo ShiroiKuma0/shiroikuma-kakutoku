@@ -39,6 +39,9 @@ const Set<String> _ignorableVersionTokens = {
   'unsigned',
   'universal',
   'nogms',
+  // Fork: microG's Huawei build reports `0.3.19.252432-hw` for the release
+  // tagged `v0.3.19.252432`.
+  'hw',
 };
 
 /// Pre-release qualifiers that do change ordering.
